@@ -901,8 +901,8 @@
         (pos) => {
           userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           gpsDetected = true;
-          const shopLat = Number(cafeSettings?.cafeLat || cafeSettings?.lat || 28.3964);
-const shopLng = Number(cafeSettings?.cafeLng || cafeSettings?.lng || 77.9963);
+          const shopLat = Number(cafeSettings?.cafeLat || cafeSettings?.lat || 28.396667);
+const shopLng = Number(cafeSettings?.cafeLng || cafeSettings?.lng || 77.994235);
 calculatedKm = calcHaversineKm(shopLat, shopLng, userCoords.lat, userCoords.lng);
           
           document.getElementById('distanceBadge').classList.remove('hidden');
