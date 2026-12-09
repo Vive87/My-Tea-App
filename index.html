@@ -884,7 +884,8 @@
       const dLat = (lat2 - lat1) * Math.PI / 180;
       const dLon = (lon2 - lon1) * Math.PI / 180;
       const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
-      return Math.max(0.5, +(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))).toFixed(1));
+      const rawKm = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return Math.max(0.1, +rawKm.toFixed(1));
     }
 
     window.detectUserGPS = () => {
@@ -1122,7 +1123,10 @@ window.useSavedAddress = (label) => {
         payerName: payMethod.includes('UPI') ? (payerName || currentUser.name) : null,
         address: `${house}, ${landmark}`,
         distanceKm: calculatedKm,
-        gpsLink: userCoords ? `https://maps.google.com/?q=${userCoords.lat},${userCoords.lng}` : null,
+        gpsLink: userCoords ? `https://www.google.com/maps/dir/?api=1&origin=${cafeSettings.cafeLat},${cafeSettings.cafeLng}&destination=${userCoords.lat},${userCoords.lng}&travelmode=driving` : null,
+
+
+  
         items: itemsList,
         itemTotal: Number(document.getElementById('payItemTotal').innerText),
         deliveryCharge: Number(document.getElementById('payDeliveryTotal').innerText),
