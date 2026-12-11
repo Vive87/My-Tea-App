@@ -589,6 +589,8 @@
 
     let ringInterval = null;
     let toastTimer = null;
+    let alertedPendingOrderIds = new Set();
+    let seenStatusAlertKeys = new Set();
 
     function getOrderDateKey(o) {
       if (o.dateKey) return o.dateKey;
@@ -765,16 +767,22 @@
         const sig = `${o.status}|${o.etaUpdatedAt || 0}|${o.customerReceivedOk ? 1 : 0}`;
         const prev = lastKnownCustomerOrderStates[o.id];
         if (prev && prev !== sig) {
-          // Notify Customer live in-app when their order updates
+          const alertKey = `${o.id}__${o.status}__${o.etaUpdatedAt || 0}__${o.customerReceivedOk ? 1 : 0}`;
+          // Notify Customer live in-app when their order updates (once per unique state)
           if (currentUser?.phone && o.customerPhone === currentUser.phone && !isAdminScreen) {
-            const etaPart = o.estimatedDeliveryAt ? ` • ${formatOrderEtaText(o)}` : '';
-            showLiveToast(`Order Update: ${o.status}`, `${o.items.join(', ')}${etaPart}`);
+            if (!seenStatusAlertKeys.has(alertKey)) {
+              seenStatusAlertKeys.add(alertKey);
+              const etaPart = o.estimatedDeliveryAt ? ` • ${formatOrderEtaText(o)}` : '';
+              showLiveToast(`Order Update: ${o.status}`, `${o.items.join(', ')}${etaPart}`);
+            }
           }
-          // Notify Owner live in-app if Customer cancels or clicks OK
-          if (isAdminScreen) {
+          // Notify Owner live in-app if Customer cancels or clicks OK (once per unique state)
+          if (isAdminScreen && !seenStatusAlertKeys.has(alertKey)) {
             if ((o.status || '').includes('Cancelled by Customer')) {
+              seenStatusAlertKeys.add(alertKey);
               showLiveToast("❌ Order Cancelled by Customer", `${o.customerName} (${o.customerPhone}) ne order cancel kar diya!`);
             } else if (o.customerReceivedOk) {
+              seenStatusAlertKeys.add(alertKey);
               showLiveToast("👍 Customer Received OK", `${o.customerName} ne order par Received OK kar diya!`);
             }
           }
@@ -1775,26 +1783,35 @@
       }
     }
 
-    function startContinuousAlert(orderSummary) {
+    function triggerNewOrderAlertOnce(order) {
       const adminScreen = document.getElementById('screen-admin');
-      if (!adminScreen || adminScreen.classList.contains('hidden')) {
-        window.stopAlertRingtone();
-        return;
-      }
+      if (!adminScreen || adminScreen.classList.contains('hidden')) return;
+      if (!order || !order.id || alertedPendingOrderIds.has(order.id)) return;
+
+      alertedPendingOrderIds.add(order.id);
+      const orderSummary = `${order.customerName} (₹${order.grandTotal}) - ${order.items.join(', ')}`;
+      playSingleBeep();
+
       if ("Notification" in window && Notification.permission === "granted") {
-        try { new Notification("🔔 Naya Order - Golu Restaurant", { body: orderSummary }); } catch (e) {}
+        const notifTag = `new-order-${order.id}`;
+        if (!seenStatusAlertKeys.has(notifTag)) {
+          seenStatusAlertKeys.add(notifTag);
+          try {
+            new Notification("🔔 Naya Order - Golu Restaurant", {
+              body: orderSummary,
+              tag: notifTag,
+              renotify: false
+            });
+          } catch (e) {}
+        }
       }
-      if (!ringInterval) {
-        playSingleBeep();
-        ringInterval = setInterval(() => {
-          const screen = document.getElementById('screen-admin');
-          if (!screen || screen.classList.contains('hidden')) {
-            window.stopAlertRingtone();
-            return;
-          }
-          playSingleBeep();
-        }, 2500);
+    }
+
+    function clearOrderAlertState(orderId) {
+      if (orderId) {
+        alertedPendingOrderIds.add(orderId);
       }
+      window.stopAlertRingtone();
     }
 
     window.stopAlertRingtone = () => {
@@ -1805,6 +1822,7 @@
     };
 
     window.ownerConfirmReceivedOk = async (orderId) => {
+      clearOrderAlertState(orderId);
       let customerPhone = "";
       await runTransaction(db, async (tx) => {
         const ref = doc(db, "orders", orderId);
@@ -1928,12 +1946,15 @@
     };
 
     function renderAdminOrdersAndAlerts() {
-      const pendingOrders = visibleOrdersCache.filter(o => (o.status || '').includes('Pending Cafe'));
+      // Clean up any stale interval so beep never loops continuously
+      window.stopAlertRingtone();
 
+      const pendingOrders = visibleOrdersCache.filter(o => (o.status || '').includes('Pending Cafe'));
       if (pendingOrders.length > 0 && !document.getElementById('screen-admin').classList.contains('hidden')) {
-        startContinuousAlert(`${pendingOrders[0].customerName}: ₹${pendingOrders[0].grandTotal}`);
-      } else {
-        window.stopAlertRingtone();
+        const unalerted = pendingOrders.find(o => !alertedPendingOrderIds.has(o.id));
+        if (unalerted) {
+          triggerNewOrderAlertOnce(unalerted);
+        }
       }
 
       const container = document.getElementById('adminOrdersList');
@@ -2092,6 +2113,7 @@
     };
 
     window.updateOrderStatus = async (orderId, newStatus) => {
+      clearOrderAlertState(orderId);
       let customerPhone = "";
       await runTransaction(db, async (tx) => {
         const ref = doc(db, "orders", orderId);
