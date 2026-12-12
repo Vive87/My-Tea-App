@@ -646,17 +646,19 @@
           if (!window.__myteaOneSignalInited) {
             await OneSignal.init({
               appId: ONESIGNAL_APP_ID,
-              serviceWorkerPath: "OneSignalSDKWorker.js",
-              serviceWorkerParam: { scope: "./" },
               allowLocalhostAsOrigin: true
             });
             window.__myteaOneSignalInited = true;
           }
-
-          if (OneSignal.Notifications && OneSignal.Notifications.permission) {
-            if (OneSignal.User?.PushSubscription?.optIn) {
-              await OneSignal.User.PushSubscription.optIn();
+          if (OneSignal.User && typeof OneSignal.User.addTag === 'function') {
+            if (isOwner) {
+              await OneSignal.User.addTag("role", "owner");
             }
+            if (userPhone) {
+              await OneSignal.User.addTag("phone", String(userPhone));
+            }
+          }
+          if ("Notification" in window && Notification.permission === "granted") {
             const cBtn = document.getElementById('custPushBtn');
             if (cBtn) {
               cBtn.innerText = "🔔 Alerts On ✓";
@@ -666,61 +668,26 @@
             const oBtn = document.getElementById('notifPermBtn');
             if (oBtn) oBtn.innerText = "Alert Sound Active ✓";
           }
-
-          if (OneSignal.User) {
-            if (userPhone && typeof OneSignal.login === 'function') {
-              try { await OneSignal.login(String(userPhone)); } catch (e) {}
-            }
-            if (typeof OneSignal.User.addTag === 'function') {
-              if (isOwner) {
-                await OneSignal.User.addTag("role", "owner");
-              }
-              if (userPhone) {
-                await OneSignal.User.addTag("phone", String(userPhone));
-              }
-            }
-          }
         } catch (err) {}
       });
     }
 
-    async function requestFullPushSubscription(isOwner, userPhone = null) {
-      if ("Notification" in window && Notification.permission !== "granted") {
-        try { await Notification.requestPermission(); } catch (e) {}
-      }
-      window.OneSignalDeferred = window.OneSignalDeferred || [];
-      window.OneSignalDeferred.push(async function(OneSignal) {
-        try {
-          if (OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === 'function') {
-            await OneSignal.Notifications.requestPermission();
-          }
-          if (OneSignal.User?.PushSubscription?.optIn) {
-            await OneSignal.User.PushSubscription.optIn();
-          }
-          if (OneSignal.User) {
-            if (userPhone && typeof OneSignal.login === 'function') {
-              try { await OneSignal.login(String(userPhone)); } catch (e) {}
-            }
-            if (typeof OneSignal.User.addTag === 'function') {
-              if (isOwner) await OneSignal.User.addTag("role", "owner");
-              if (userPhone) await OneSignal.User.addTag("phone", String(userPhone));
-            }
-          }
-        } catch (e) {}
-      });
-    }
-
     window.enableCustomerPushAlerts = async () => {
-      await requestFullPushSubscription(localStorage.getItem(OWNER_SESSION_KEY) === '1', currentUser?.phone || null);
-      const cBtn = document.getElementById('custPushBtn');
-      if (cBtn && "Notification" in window && Notification.permission === "granted") {
-        cBtn.innerText = "🔔 Alerts On ✓";
-        cBtn.classList.remove('bg-amber-600');
-        cBtn.classList.add('bg-emerald-600');
-        playSingleBeep();
-        alert("Notifications chalu ho gayi hain! App band hone par bhi order updates milenge.");
-      } else {
-        alert("Browser/App settings se Notifications allow karein.");
+      initOneSignalSafe(localStorage.getItem(OWNER_SESSION_KEY) === '1', currentUser?.phone || null);
+      if ("Notification" in window) {
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") {
+          const cBtn = document.getElementById('custPushBtn');
+          if (cBtn) {
+            cBtn.innerText = "🔔 Alerts On ✓";
+            cBtn.classList.remove('bg-amber-600');
+            cBtn.classList.add('bg-emerald-600');
+          }
+          playSingleBeep();
+          alert("Notifications chalu ho gayi hain!");
+        } else {
+          alert("Browser/App settings se Notifications allow karein.");
+        }
       }
     };
 
@@ -954,7 +921,6 @@
         localStorage.setItem('mytea_user', JSON.stringify(currentUser));
         refreshCustomerHiddenIds();
         initOneSignalSafe(localStorage.getItem(OWNER_SESSION_KEY) === '1', phone);
-        requestFullPushSubscription(localStorage.getItem(OWNER_SESSION_KEY) === '1', phone);
         
         try {
           await setDoc(doc(db, "customers", phone), { name, phone, lastLogin: Date.now() }, { merge: true });
@@ -1806,13 +1772,14 @@
 
     window.enablePushAlerts = async () => {
       initOneSignalSafe(true, currentUser?.phone || null);
-      await requestFullPushSubscription(true, currentUser?.phone || null);
-      if ("Notification" in window && Notification.permission === "granted") {
-        document.getElementById('notifPermBtn').innerText = "Alert Sound Active ✓";
-        playSingleBeep();
-        alert("Background Push Alerts aur Sound active ho gaye hain!");
-      } else {
-        alert("Browser/App settings se Notifications allow karein.");
+      if ("Notification" in window) {
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") {
+          document.getElementById('notifPermBtn').innerText = "Alert Sound Active ✓";
+          playSingleBeep();
+        } else {
+          alert("Browser/App settings se Notifications allow karein.");
+        }
       }
     };
 
