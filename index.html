@@ -639,7 +639,6 @@
       } catch (e) {}
     }
 
-    
     function initOneSignalSafe(isOwner, userPhone = null) {
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   window.OneSignalDeferred.push(async function(OneSignal) {
@@ -662,8 +661,10 @@
         } catch (e) {}
       }
 
-      if (OneSignal.User?.PushSubscription?.optIn && Notification.permission === "granted") {
-        try { await OneSignal.User.PushSubscription.optIn(); } catch (e) {}
+      if (OneSignal.User && OneSignal.User.PushSubscription && typeof OneSignal.User.PushSubscription.optIn === "function") {
+        if ("Notification" in window && Notification.permission === "granted") {
+          try { await OneSignal.User.PushSubscription.optIn(); } catch (e) {}
+        }
       }
 
       if (OneSignal.User && typeof OneSignal.User.addTag === "function") {
@@ -688,9 +689,7 @@
     } catch (err) {}
   });
     }
-
-      
-    }
+    
 
     window.enableCustomerPushAlerts = async () => {
       initOneSignalSafe(localStorage.getItem(OWNER_SESSION_KEY) === '1', currentUser?.phone || null);
