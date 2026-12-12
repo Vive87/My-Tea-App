@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Golu Restaurant</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
   
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -39,17 +39,6 @@
         </button>
       </div>
     </header>
-
-    <!-- Live In-App Notification Toast Banner -->
-    <div id="liveToastBanner" class="hidden fixed top-16 left-0 right-0 max-w-md mx-auto z-50 px-4">
-      <div class="bg-slate-900 text-white border border-amber-400 rounded-2xl p-3.5 shadow-2xl flex items-start justify-between gap-3">
-        <div>
-          <p id="liveToastTitle" class="text-xs font-extrabold text-amber-400">Order Update</p>
-          <p id="liveToastBody" class="text-xs text-slate-200 mt-0.5"></p>
-        </div>
-        <button type="button" onclick="document.getElementById('liveToastBanner').classList.add('hidden')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
-      </div>
-    </div>
 
     <!-- SCREEN 1: INSTANT LOGIN -->
     <section id="screen-login" class="flex-1 flex flex-col justify-center p-6 pb-16">
@@ -90,14 +79,9 @@
     <section id="screen-menu" class="hidden flex-1 flex flex-col pb-36">
       <div class="bg-amber-50 px-4 py-2.5 border-b border-amber-100 flex items-center justify-between text-xs">
         <span class="font-semibold text-slate-700">Hi, <span id="displayUserName" class="text-amber-700 font-bold">Guest</span>!</span>
-        <div class="flex items-center gap-1.5">
-          <button id="custPushBtn" type="button" onclick="window.enableCustomerPushAlerts()" class="text-[10px] font-bold bg-amber-600 text-white px-2.5 py-1 rounded-full shadow-sm">
-            🔔 Enable Alerts
-          </button>
-          <span class="inline-flex items-center gap-1 text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded-full">
-            <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Pure Veg
-          </span>
-        </div>
+        <span class="inline-flex items-center gap-1 text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Pure Veg
+        </span>
       </div>
 
       <!-- Menu Search Box -->
@@ -132,22 +116,16 @@
       </button>
 
       <h2 class="text-xl font-extrabold text-slate-900">Delivery Location</h2>
-
-      <!-- Saved Address Quick Select (Home / Shop / Current) -->
-      <div class="space-y-1.5">
-        <div class="grid grid-cols-3 gap-2">
-          <button id="btnUseHome" type="button" onclick="window.useSavedAddress('home')" class="flex items-center justify-center gap-1 bg-white border-2 border-slate-200 hover:border-amber-500 text-slate-800 text-xs font-bold py-2.5 px-2 rounded-xl shadow-sm">
-            🏠 Home
-          </button>
-          <button id="btnUseShop" type="button" onclick="window.useSavedAddress('shop')" class="flex items-center justify-center gap-1 bg-white border-2 border-slate-200 hover:border-amber-500 text-slate-800 text-xs font-bold py-2.5 px-2 rounded-xl shadow-sm">
-            🏪 Shop
-          </button>
-          <button id="btnUseCurrent" type="button" onclick="window.useCurrentLocationMode()" class="flex items-center justify-center gap-1 bg-white border-2 border-slate-200 hover:border-blue-500 text-slate-800 text-xs font-bold py-2.5 px-2 rounded-xl shadow-sm">
-            📍 Current
-          </button>
-        </div>
-        <p id="savedAddressBadge" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl"></p>
-      </div>
+        <!-- Saved Address Quick Select -->
+  <div class="grid grid-cols-2 gap-2">
+    <button type="button" onclick="window.useSavedAddress('home')" class="flex items-center justify-center gap-1.5 bg-white border border-slate-300 hover:border-amber-500 text-slate-800 text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm">
+      🏠 Use Saved Home
+    </button>
+    <button type="button" onclick="window.useSavedAddress('shop')" class="flex items-center justify-center gap-1.5 bg-white border border-slate-300 hover:border-amber-500 text-slate-800 text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm">
+      🏪 Use Saved Shop
+    </button>
+  </div>
+      
 
       <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 space-y-2.5">
         <div class="flex items-start justify-between gap-2">
@@ -175,21 +153,21 @@
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">House / Flat / Shop No. & Floor *</label>
           <input id="addrHouseInput" type="text" placeholder="e.g. House No. 42, 2nd Floor" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-amber-500 bg-white" />
+              <!-- Save Current Address Buttons -->
+    <div class="pt-2 border-t border-slate-200 grid grid-cols-2 gap-2">
+      <button type="button" onclick="window.saveUserAddress('home')" class="bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold py-2 px-2 rounded-lg">
+        💾 Save as Home
+      </button>
+      <button type="button" onclick="window.saveUserAddress('shop')" class="bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold py-2 px-2 rounded-lg">
+        💾 Save as Shop
+      </button>
+    </div>
+          
         </div>
         
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Street / Area / Landmark *</label>
           <input id="addrLandmarkInput" type="text" placeholder="e.g. Near Shiv Mandir, Main Road" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-amber-500 bg-white" />
-        </div>
-
-        <!-- Save Current Address Buttons -->
-        <div class="pt-2 border-t border-slate-200 grid grid-cols-2 gap-2">
-          <button type="button" onclick="window.saveUserAddress('home')" class="bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold py-2.5 px-2 rounded-xl">
-            💾 Save as Home
-          </button>
-          <button type="button" onclick="window.saveUserAddress('shop')" class="bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold py-2.5 px-2 rounded-xl">
-            💾 Save as Shop
-          </button>
         </div>
       </div>
 
@@ -324,17 +302,7 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-between gap-2">
-        <h3 class="text-xs font-bold uppercase text-slate-500">Order History</h3>
-        <div class="flex items-center gap-1.5">
-          <button id="restoreCustomerHistoryBtn" type="button" onclick="window.restoreCustomerHistory()" class="hidden text-[10px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-lg">
-            Restore Hidden
-          </button>
-          <button type="button" onclick="window.deleteAllCustomerHistory()" class="text-[10px] font-bold text-red-700 bg-red-50 border border-red-200 px-2.5 py-1 rounded-lg">
-            Delete My History
-          </button>
-        </div>
-      </div>
+      <h3 class="text-xs font-bold uppercase text-slate-500">Order History</h3>
       <div id="customerOrdersList" class="space-y-3"></div>
     </section>
 
@@ -360,7 +328,9 @@
         <button type="button" onclick="window.openOwnerWhatsAppAlert()" class="text-[11px] bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg font-bold flex items-center gap-1">
           <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp Alert
         </button>
-
+        <button type="button" onclick="window.setCafeLocationHere()" class="text-[11px] bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded-lg font-bold flex items-center gap-1">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Cafe GPS
+        </button>
       </div>
 
       <div class="grid grid-cols-3 gap-1.5 bg-slate-800 p-1 rounded-xl">
@@ -436,29 +406,15 @@
         </div>
       </div>
 
-      <!-- TAB 3: ALL-TIME & DAILY ORDER RECORDS + CLEAR HISTORY (DATE-WISE + ALL) -->
+      <!-- TAB 3: ALL-TIME & DAILY ORDER RECORDS + CLEAR HISTORY -->
       <div id="adminTabRecords" class="hidden space-y-4">
         <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 space-y-3">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center justify-between gap-2">
             <p class="text-xs font-extrabold text-amber-400 uppercase">Cleared Sale Record (Dual OK Only)</p>
             <button type="button" onclick="window.resetOrderHistoryForFreshStart()" class="text-[10px] bg-red-600 hover:bg-red-700 text-white font-extrabold px-2.5 py-1 rounded-lg">
-              Clear All Until Now
+              Clear / Reset History
             </button>
           </div>
-          <p class="text-[10px] text-slate-400">Sirf Owner Panel ki screen clear hogi; Customer ke phone mein unka order record safe rahega.</p>
-
-          <!-- Date-wise Clear History Box -->
-          <div class="bg-slate-900/90 border border-amber-500/30 rounded-xl p-3 space-y-2">
-            <p class="text-[10px] font-extrabold text-amber-300 uppercase">Clear Specific Date History (Alag Din Ki History)</p>
-            <div class="flex items-center gap-2">
-              <input id="clearHistoryDateInput" type="date" class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-bold" />
-              <button type="button" onclick="window.clearOwnerHistoryByDate()" class="bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-lg shrink-0">
-                Clear Date
-              </button>
-            </div>
-            <div id="clearedDatesList" class="flex flex-wrap gap-1.5 pt-0.5"></div>
-          </div>
-
           <div class="grid grid-cols-2 gap-2.5">
             <div class="bg-slate-900 p-3 rounded-xl">
               <p class="text-[10px] text-slate-400 uppercase font-bold">Cleared Orders</p>
@@ -493,7 +449,7 @@
         </div>
 
         <div class="space-y-2">
-          <p class="text-xs font-bold uppercase text-slate-400">Order Log (Owner View)</p>
+          <p class="text-xs font-bold uppercase text-slate-400">Order Log (Fresh Start Ke Baad)</p>
           <div id="adminRecordsLog" class="space-y-2"></div>
         </div>
       </div>
@@ -527,7 +483,7 @@
   <!-- Firebase & App Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, setDoc, getDoc, deleteDoc, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, setDoc, deleteDoc, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCwiQ0EJ0ZQkfs8n5LZy9ItnQBdbbQ7rKQ",
@@ -557,7 +513,6 @@
     let menuItems = [];
     let rawOrdersAll = [];
     let visibleOrdersCache = [];
-    let customerDataMap = {};
     let currentUser = JSON.parse(localStorage.getItem('mytea_user') || 'null');
     let generatedOtp = null;
     let cart = {};
@@ -565,15 +520,10 @@
     let gpsDetected = false;
     let calculatedKm = 0;
     let upiAppOpened = false;
-    let activeAddressMode = 'current';
-    let lastKnownCustomerOrderStates = {};
-    let firstSnapshotLoaded = false;
 
     const DEFAULT_OWNER_PASS = "Golu@715";
     let activeOwnerPassword = localStorage.getItem('mytea_owner_pass_cache') || DEFAULT_OWNER_PASS;
-    let ownerHistoryResetAt = Number(localStorage.getItem('mytea_owner_history_reset_at') || 0);
-    let ownerClearedDates = JSON.parse(localStorage.getItem('mytea_owner_cleared_dates') || '[]');
-    let customerHiddenOrderIds = JSON.parse(localStorage.getItem(`mytea_cust_hidden_orders_${currentUser?.phone || 'guest'}`) || '[]');
+    let historyResetAt = Number(localStorage.getItem('mytea_history_reset_at') || 0);
 
     const OWNER_UPI_ID = "paytmqr723vxq@ptys";
     const OWNER_NAME = "Manoj Kumar";
@@ -582,54 +532,15 @@
     const MERCHANT_QR_PATH = "./merchant-qr.png";
     const OWNER_SESSION_KEY = "mytea_owner_session_active_v2";
 
-    const FIXED_CAFE_LAT = 28.396675;
-    const FIXED_CAFE_LNG = 77.994230;
-
     let cafeSettings = {
-      cafeLat: FIXED_CAFE_LAT,
-      cafeLng: FIXED_CAFE_LNG,
+      cafeLat: 28.6139,
+      cafeLng: 77.2090,
       baseFee: 15,
       perKmFee: 5,
       freeAboveAmount: 0
     };
 
     let ringInterval = null;
-    let toastTimer = null;
-    let alertedPendingOrderIds = new Set();
-    let seenStatusAlertKeys = new Set();
-
-    function getOrderDateKey(o) {
-      if (o.dateKey) return o.dateKey;
-      if (o.createdAt) return getLocalDateISO(new Date(Number(o.createdAt)));
-      return '';
-    }
-
-    function refreshCustomerHiddenIds() {
-      const pKey = currentUser?.phone || 'guest';
-      customerHiddenOrderIds = JSON.parse(localStorage.getItem(`mytea_cust_hidden_orders_${pKey}`) || '[]');
-    }
-
-    function saveCustomerHiddenIds(ids) {
-      const pKey = currentUser?.phone || 'guest';
-      customerHiddenOrderIds = Array.from(new Set(ids));
-      localStorage.setItem(`mytea_cust_hidden_orders_${pKey}`, JSON.stringify(customerHiddenOrderIds));
-    }
-
-    function showLiveToast(title, body) {
-      const banner = document.getElementById('liveToastBanner');
-      const tEl = document.getElementById('liveToastTitle');
-      const bEl = document.getElementById('liveToastBody');
-      if (!banner || !tEl || !bEl) return;
-      tEl.innerText = title;
-      bEl.innerText = body;
-      banner.classList.remove('hidden');
-      playSingleBeep();
-      if ("Notification" in window && Notification.permission === "granted") {
-        try { new Notification(title, { body }); } catch (e) {}
-      }
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => banner.classList.add('hidden'), 6500);
-    }
 
     function safeRenderIcons() {
       try {
@@ -639,78 +550,25 @@
       } catch (e) {}
     }
 
-    function initOneSignalSafe(isOwner, userPhone = null) {
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  window.OneSignalDeferred.push(async function(OneSignal) {
-    try {
-      if (!window.__myteaOneSignalInited) {
-        await OneSignal.init({
-          appId: ONESIGNAL_APP_ID,
-          allowLocalhostAsOrigin: true
-        });
-        window.__myteaOneSignalInited = true;
-      }
-
-      if ("Notification" in window && Notification.permission === "default") {
+    function initOneSignalSafe(isOwner) {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function(OneSignal) {
         try {
-          if (OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === "function") {
-            await OneSignal.Notifications.requestPermission();
-          } else {
-            await Notification.requestPermission();
+          if (!window.__myteaOneSignalInited) {
+            await OneSignal.init({
+              appId: ONESIGNAL_APP_ID,
+              allowLocalhostAsOrigin: true
+            });
+            window.__myteaOneSignalInited = true;
           }
-        } catch (e) {}
-      }
-
-      if (OneSignal.User && OneSignal.User.PushSubscription && typeof OneSignal.User.PushSubscription.optIn === "function") {
-        if ("Notification" in window && Notification.permission === "granted") {
-          try { await OneSignal.User.PushSubscription.optIn(); } catch (e) {}
-        }
-      }
-
-      if (OneSignal.User && typeof OneSignal.User.addTag === "function") {
-        if (isOwner) {
-          await OneSignal.User.addTag("role", "owner");
-        }
-        if (userPhone) {
-          await OneSignal.User.addTag("phone", String(userPhone));
-        }
-      }
-
-      if ("Notification" in window && Notification.permission === "granted") {
-        const cBtn = document.getElementById("custPushBtn");
-        if (cBtn) {
-          cBtn.innerText = "🔔 Alerts On ✓";
-          cBtn.classList.remove("bg-amber-600");
-          cBtn.classList.add("bg-emerald-600");
-        }
-        const oBtn = document.getElementById("notifPermBtn");
-        if (oBtn) oBtn.innerText = "Alert Sound Active ✓";
-      }
-    } catch (err) {}
-  });
+          if (isOwner && OneSignal.User && typeof OneSignal.User.addTag === 'function') {
+            await OneSignal.User.addTag("role", "owner");
+          }
+        } catch (err) {}
+      });
     }
-    
 
-    window.enableCustomerPushAlerts = async () => {
-      initOneSignalSafe(localStorage.getItem(OWNER_SESSION_KEY) === '1', currentUser?.phone || null);
-      if ("Notification" in window) {
-        const perm = await Notification.requestPermission();
-        if (perm === "granted") {
-          const cBtn = document.getElementById('custPushBtn');
-          if (cBtn) {
-            cBtn.innerText = "🔔 Alerts On ✓";
-            cBtn.classList.remove('bg-amber-600');
-            cBtn.classList.add('bg-emerald-600');
-          }
-          playSingleBeep();
-          alert("Notifications chalu ho gayi hain!");
-        } else {
-          alert("Browser/App settings se Notifications allow karein.");
-        }
-      }
-    };
-
-    async function sendPushNotification(payload) {
+    async function triggerOwnerBackgroundPush(orderData) {
       if (!ORDER_PUSH_WEBHOOK_URL) return;
       try {
         await fetch(ORDER_PUSH_WEBHOOK_URL, {
@@ -718,18 +576,12 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             appId: ONESIGNAL_APP_ID,
-            ...payload
+            targetTag: { key: "role", value: "owner" },
+            title: "🔔 Naya Order - My Tea",
+            message: `${orderData.customerName} (₹${orderData.grandTotal}) - ${orderData.items.join(', ')}`
           })
         });
       } catch (e) {}
-    }
-
-    async function triggerOwnerBackgroundPush(orderData) {
-      await sendPushNotification({
-        targetTag: { key: "role", value: "owner" },
-        title: "🔔 Naya Order - Golu Restaurant",
-        message: `${orderData.customerName} (₹${orderData.grandTotal}) - ${orderData.items.join(', ')}`
-      });
     }
 
     function getLocalDateISO(d = new Date()) {
@@ -739,8 +591,6 @@
     }
     const dateInputEl = document.getElementById('recordDateFilter');
     if (dateInputEl) dateInputEl.value = getLocalDateISO();
-    const clearDateInputEl = document.getElementById('clearHistoryDateInput');
-    if (clearDateInputEl) clearDateInputEl.value = getLocalDateISO();
 
     function sortMenuSpecialTeaFirst(items) {
       return [...items].sort((a, b) => {
@@ -771,33 +621,8 @@
     }
     initMenuSync();
 
-    // Sync customers collection (for savedAddresses & codBlocked status)
-    onSnapshot(collection(db, "customers"), (snapshot) => {
-      const map = {};
-      snapshot.docs.forEach(d => { map[d.id] = d.data(); });
-      customerDataMap = map;
-
-      if (currentUser?.phone && map[currentUser.phone]?.savedAddresses) {
-        const phoneKey = currentUser.phone;
-        const localSaved = JSON.parse(localStorage.getItem(`golu_saved_addresses_${phoneKey}`) || '{}');
-        const merged = { ...map[phoneKey].savedAddresses, ...localSaved };
-        localStorage.setItem(`golu_saved_addresses_${phoneKey}`, JSON.stringify(merged));
-      }
-
-      if (!document.getElementById('screen-admin').classList.contains('hidden')) {
-        renderAdminOrdersAndAlerts();
-      }
-    });
-
     function applyHistoryCutoff() {
-      // Only Owner Panel view uses ownerHistoryResetAt & ownerClearedDates; Customer history is NEVER erased by Owner
-      visibleOrdersCache = rawOrdersAll.filter(o => {
-        const ts = Number(o.createdAt) || 0;
-        if (ts <= ownerHistoryResetAt) return false;
-        const dKey = getOrderDateKey(o);
-        if (dKey && ownerClearedDates.includes(dKey)) return false;
-        return true;
-      });
+      visibleOrdersCache = rawOrdersAll.filter(o => (Number(o.createdAt) || 0) > historyResetAt);
       if (!document.getElementById('screen-admin').classList.contains('hidden')) {
         renderAdminOrdersAndAlerts();
       }
@@ -806,62 +631,27 @@
       }
     }
 
-    function checkLiveOrderAlerts(orders) {
-      if (!firstSnapshotLoaded) {
-        orders.forEach(o => {
-          lastKnownCustomerOrderStates[o.id] = `${o.status}|${o.etaUpdatedAt || 0}|${o.customerReceivedOk ? 1 : 0}`;
-        });
-        firstSnapshotLoaded = true;
-        return;
-      }
-
-      const isAdminScreen = !document.getElementById('screen-admin').classList.contains('hidden');
-
-      orders.forEach(o => {
-        const sig = `${o.status}|${o.etaUpdatedAt || 0}|${o.customerReceivedOk ? 1 : 0}`;
-        const prev = lastKnownCustomerOrderStates[o.id];
-        if (prev && prev !== sig) {
-          const alertKey = `${o.id}__${o.status}__${o.etaUpdatedAt || 0}__${o.customerReceivedOk ? 1 : 0}`;
-          // Notify Customer live in-app when their order updates (once per unique state)
-          if (currentUser?.phone && o.customerPhone === currentUser.phone && !isAdminScreen) {
-            if (!seenStatusAlertKeys.has(alertKey)) {
-              seenStatusAlertKeys.add(alertKey);
-              const etaPart = o.estimatedDeliveryAt ? ` • ${formatOrderEtaText(o)}` : '';
-              showLiveToast(`Order Update: ${o.status}`, `${o.items.join(', ')}${etaPart}`);
-            }
-          }
-          // Notify Owner live in-app if Customer cancels or clicks OK (once per unique state)
-          if (isAdminScreen && !seenStatusAlertKeys.has(alertKey)) {
-            if ((o.status || '').includes('Cancelled by Customer')) {
-              seenStatusAlertKeys.add(alertKey);
-              showLiveToast("❌ Order Cancelled by Customer", `${o.customerName} (${o.customerPhone}) ne order cancel kar diya!`);
-            } else if (o.customerReceivedOk) {
-              seenStatusAlertKeys.add(alertKey);
-              showLiveToast("👍 Customer Received OK", `${o.customerName} ne order par Received OK kar diya!`);
-            }
-          }
-        }
-        lastKnownCustomerOrderStates[o.id] = sig;
-      });
-    }
-
     onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snapshot) => {
       rawOrdersAll = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      checkLiveOrderAlerts(rawOrdersAll);
       applyHistoryCutoff();
     });
 
     onSnapshot(doc(db, "settings", "cafe"), (snap) => {
       if (snap.exists()) {
         const data = snap.data();
-        cafeSettings.cafeLat = FIXED_CAFE_LAT;
-        cafeSettings.cafeLng = FIXED_CAFE_LNG;
+        if (data.cafeLat) cafeSettings.cafeLat = data.cafeLat;
+        if (data.cafeLng) cafeSettings.cafeLng = data.cafeLng;
         if (data.baseFee !== undefined) cafeSettings.baseFee = Number(data.baseFee);
         if (data.perKmFee !== undefined) cafeSettings.perKmFee = Number(data.perKmFee);
         if (data.freeAboveAmount !== undefined) cafeSettings.freeAboveAmount = Number(data.freeAboveAmount);
         if (data.ownerPassword) {
           activeOwnerPassword = String(data.ownerPassword);
           localStorage.setItem('mytea_owner_pass_cache', activeOwnerPassword);
+        }
+        if (data.historyResetAt && Number(data.historyResetAt) > historyResetAt) {
+          historyResetAt = Number(data.historyResetAt);
+          localStorage.setItem('mytea_history_reset_at', String(historyResetAt));
+          applyHistoryCutoff();
         }
         syncConfigInputs();
         updateDeliveryFormula();
@@ -892,7 +682,7 @@
 
     function bootAppState() {
       const isOwnerActive = localStorage.getItem(OWNER_SESSION_KEY) === '1';
-      initOneSignalSafe(isOwnerActive, currentUser?.phone || null);
+      initOneSignalSafe(isOwnerActive);
 
       if (isOwnerActive) {
         if (currentUser) {
@@ -904,6 +694,10 @@
       } else if (currentUser) {
         document.getElementById('displayUserName').innerText = currentUser.name;
         document.getElementById('myOrdersBtn').classList.remove('hidden');
+        const savedHouse = localStorage.getItem('mytea_house');
+        const savedLandmark = localStorage.getItem('mytea_landmark');
+        if (savedHouse) document.getElementById('addrHouseInput').value = savedHouse;
+        if (savedLandmark) document.getElementById('addrLandmarkInput').value = savedLandmark;
         window.showScreen('menu');
       } else {
         window.showScreen('login');
@@ -938,8 +732,12 @@
         }
         currentUser = { name, phone, joinedAt: Date.now() };
         localStorage.setItem('mytea_user', JSON.stringify(currentUser));
-        refreshCustomerHiddenIds();
-        initOneSignalSafe(localStorage.getItem(OWNER_SESSION_KEY) === '1', phone);
+        try {
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.User.addTag("phone", String(phone));
+  });
+} catch (err) {}
         
         try {
           await setDoc(doc(db, "customers", phone), { name, phone, lastLogin: Date.now() }, { merge: true });
@@ -954,7 +752,6 @@
     window.logoutCustomer = () => {
       localStorage.removeItem('mytea_user');
       currentUser = null;
-      customerHiddenOrderIds = [];
       generatedOtp = null;
       document.getElementById('otpBox').classList.add('hidden');
       document.getElementById('loginOtp').value = '';
@@ -1074,42 +871,12 @@
       }
     }
 
-    function highlightAddressModeButtons(mode) {
-      activeAddressMode = mode;
-      const map = { home: 'btnUseHome', shop: 'btnUseShop', current: 'btnUseCurrent' };
-      Object.entries(map).forEach(([key, elId]) => {
-        const el = document.getElementById(elId);
-        if (!el) return;
-        if (key === mode) {
-          el.classList.remove('border-slate-200', 'bg-white');
-          el.classList.add('border-amber-500', 'bg-amber-50');
-        } else {
-          el.classList.remove('border-amber-500', 'bg-amber-50');
-          el.classList.add('border-slate-200', 'bg-white');
-        }
-      });
-    }
-
-    window.goToAddress = async () => {
+    window.goToAddress = () => {
       updateDeliveryFormula();
       window.showScreen('address');
-
-      // Auto-load last used saved address (Home or Shop) if available
-      const phoneKey = currentUser?.phone || 'guest';
-      const lastMode = localStorage.getItem(`golu_last_addr_mode_${phoneKey}`);
-      if (lastMode === 'home' || lastMode === 'shop') {
-        await window.useSavedAddress(lastMode, true);
-      } else if (!gpsDetected) {
-        highlightAddressModeButtons('current');
+      if (!gpsDetected) {
         window.detectUserGPS();
       }
-    };
-
-    window.useCurrentLocationMode = () => {
-      highlightAddressModeButtons('current');
-      const badge = document.getElementById('savedAddressBadge');
-      if (badge) badge.classList.add('hidden');
-      window.detectUserGPS();
     };
 
     function calcHaversineKm(lat1, lon1, lat2, lon2) {
@@ -1134,15 +901,16 @@
         (pos) => {
           userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           gpsDetected = true;
-          calculatedKm = calcHaversineKm(FIXED_CAFE_LAT, FIXED_CAFE_LNG, userCoords.lat, userCoords.lng);
+          const shopLat = Number(cafeSettings?.cafeLat || cafeSettings?.lat || 28.3964);
+const shopLng = Number(cafeSettings?.cafeLng || cafeSettings?.lng || 77.9963);
+calculatedKm = calcHaversineKm(shopLat, shopLng, userCoords.lat, userCoords.lng);
           
           document.getElementById('distanceBadge').classList.remove('hidden');
           document.getElementById('calcDistanceKm').innerText = calculatedKm.toFixed(1);
           document.getElementById('gpsAccuracyText').innerText = `Accuracy: ±${Math.round(pos.coords.accuracy || 15)}m • ${userCoords.lat.toFixed(4)}, ${userCoords.lng.toFixed(4)}`;
           statusTxt.innerText = "Live GPS Verified ✓";
           btn.innerText = "Verified ✓";
-          btn.classList.remove('bg-blue-600');
-          btn.classList.add('bg-emerald-600');
+          btn.classList.replace('bg-blue-600', 'bg-emerald-600');
           updateDeliveryFormula();
         },
         () => {
@@ -1180,135 +948,60 @@
       document.getElementById('feeTotal').innerText = gpsDetected ? total : `0 (Detect GPS)`;
       return total;
     }
+    // 1. Address Save karne ka function (Home ya Shop)
+window.saveUserAddress = (label) => {
+  if (!gpsDetected || !userCoords) {
+    alert("Pehle 'Detect GPS' dabakar is jagah ki location verify karein!");
+    return;
+  }
+  const house = document.getElementById('addrHouseInput').value.trim();
+  const landmark = document.getElementById('addrLandmarkInput').value.trim();
+  if (!house) {
+    alert("Pehle House / Shop No. aur Gali likhein!");
+    return;
+  }
+  const saved = JSON.parse(localStorage.getItem('golu_saved_addresses') || '{}');
+  saved[label] = {
+    house,
+    landmark,
+    coords: userCoords,
+    km: calculatedKm
+  };
+  localStorage.setItem('golu_saved_addresses', JSON.stringify(saved));
+  alert(`${label === 'home' ? '🏠 Home' : '🏪 Shop'} Address save ho gaya! Ab aap kahin se bhi 1-click mein order kar sakte hain.`);
+};
 
-    // 1. Address Save karne ka function (Home ya Shop) — LocalStorage + Firestore dono mein
-    window.saveUserAddress = async (label) => {
-      if (!gpsDetected || !userCoords) {
-        alert("Pehle 'Detect GPS' dabakar is jagah ki location verify karein!");
-        return;
-      }
-      const house = document.getElementById('addrHouseInput').value.trim();
-      const landmark = document.getElementById('addrLandmarkInput').value.trim();
-      if (!house || landmark.length < 2) {
-        alert("Pehle House / Shop No. aur Street / Landmark dono bharein!");
-        return;
-      }
+// 2. Saved Address load karne ka function (Bina GPS dabaye)
+window.useSavedAddress = (label) => {
+  const saved = JSON.parse(localStorage.getItem('golu_saved_addresses') || '{}');
+  const data = saved[label];
+  if (!data) {
+    alert(`Abhi koi ${label === 'home' ? 'Home' : 'Shop'} address save nahi hai. Pehle wahan jakar GPS detect karein aur Save dabayein.`);
+    return;
+  }
+  document.getElementById('addrHouseInput').value = data.house;
+  document.getElementById('addrLandmarkInput').value = data.landmark || '';
+  
+  userCoords = data.coords;
+  calculatedKm = Number(data.km);
+  gpsDetected = true;
 
-      const phoneKey = currentUser?.phone || 'guest';
-      const addrPayload = {
-        house,
-        landmark,
-        coords: userCoords,
-        km: calculatedKm,
-        updatedAt: Date.now()
-      };
-
-      const saved = JSON.parse(localStorage.getItem(`golu_saved_addresses_${phoneKey}`) || '{}');
-      saved[label] = addrPayload;
-      localStorage.setItem(`golu_saved_addresses_${phoneKey}`, JSON.stringify(saved));
-      localStorage.setItem('golu_saved_addresses', JSON.stringify(saved));
-      localStorage.setItem(`golu_last_addr_mode_${phoneKey}`, label);
-
-      if (currentUser?.phone) {
-        try {
-          await setDoc(
-            doc(db, "customers", currentUser.phone),
-            { savedAddresses: { [label]: addrPayload } },
-            { merge: true }
-          );
-        } catch (e) {}
-      }
-
-      highlightAddressModeButtons(label);
-      const badge = document.getElementById('savedAddressBadge');
-      if (badge) {
-        badge.classList.remove('hidden');
-        badge.innerText = `${label === 'home' ? '🏠 Home' : '🏪 Shop'} Address saved & active ✓`;
-      }
-      alert(`${label === 'home' ? '🏠 Home' : '🏪 Shop'} Address save ho gaya! Agli baar 1-click mein use kar sakte hain.`);
-    };
-
-    // 2. Saved Address load karne ka function (Bina GPS dabaye, doosre phone par bhi kaam karega)
-    window.useSavedAddress = async (label, silent = false) => {
-      const phoneKey = currentUser?.phone || 'guest';
-      let saved = JSON.parse(localStorage.getItem(`golu_saved_addresses_${phoneKey}`) || localStorage.getItem('golu_saved_addresses') || '{}');
-      let data = saved[label];
-
-      if (!data && currentUser?.phone) {
-        if (customerDataMap[currentUser.phone]?.savedAddresses?.[label]) {
-          data = customerDataMap[currentUser.phone].savedAddresses[label];
-        } else {
-          try {
-            const snap = await getDoc(doc(db, "customers", currentUser.phone));
-            if (snap.exists() && snap.data().savedAddresses?.[label]) {
-              data = snap.data().savedAddresses[label];
-            }
-          } catch (e) {}
-        }
-        if (data) {
-          saved[label] = data;
-          localStorage.setItem(`golu_saved_addresses_${phoneKey}`, JSON.stringify(saved));
-        }
-      }
-
-      if (!data) {
-        if (!silent) {
-          alert(`Abhi koi ${label === 'home' ? 'Home' : 'Shop'} address save nahi hai. Pehle wahan jakar GPS detect karein aur Save dabayein.`);
-        }
-        return false;
-      }
-
-      document.getElementById('addrHouseInput').value = data.house || '';
-      document.getElementById('addrLandmarkInput').value = data.landmark || '';
-      
-      userCoords = data.coords || null;
-      if (userCoords && userCoords.lat && userCoords.lng) {
-        calculatedKm = calcHaversineKm(FIXED_CAFE_LAT, FIXED_CAFE_LNG, Number(userCoords.lat), Number(userCoords.lng));
-      } else {
-        calculatedKm = Number(data.km) || 0.5;
-      }
-      gpsDetected = Boolean(userCoords);
-      localStorage.setItem(`golu_last_addr_mode_${phoneKey}`, label);
-      highlightAddressModeButtons(label);
-
-      if (gpsDetected) {
-        document.getElementById('distanceBadge').classList.remove('hidden');
-        document.getElementById('calcDistanceKm').innerText = calculatedKm.toFixed(1);
-        document.getElementById('gpsAccuracyText').innerText = `Saved ${label === 'home' ? '🏠 Home' : '🏪 Shop'} Location ✓`;
-        document.getElementById('gpsStatusText').innerText = `Saved ${label === 'home' ? 'Home' : 'Shop'} Address Active ✓`;
-        
-        const btn = document.getElementById('gpsBtn');
-        if (btn) {
-          btn.innerText = "Saved ✓";
-          btn.classList.remove('bg-blue-600');
-          btn.classList.add('bg-emerald-600');
-        }
-      }
-
-      const badge = document.getElementById('savedAddressBadge');
-      if (badge) {
-        badge.classList.remove('hidden');
-        badge.innerText = `Using Saved ${label === 'home' ? '🏠 Home' : '🏪 Shop'} Address: ${data.house}, ${data.landmark || ''}`;
-      }
-      
-      updateDeliveryFormula();
-      return true;
-    };
+  document.getElementById('distanceBadge').classList.remove('hidden');
+  document.getElementById('calcDistanceKm').innerText = calculatedKm.toFixed(1);
+  document.getElementById('gpsAccuracyText').innerText = `Saved ${label === 'home' ? '🏠 Home' : '🏪 Shop'} Location ✓`;
+  document.getElementById('gpsStatusText').innerText = `Saved ${label === 'home' ? 'Home' : 'Shop'} Address Active ✓`;
+  
+  const btn = document.getElementById('gpsBtn');
+  btn.innerText = "Saved ✓";
+  btn.classList.replace('bg-blue-600', 'bg-emerald-600');
+  
+  updateDeliveryFormula();
+};
+    
 
     function hasCodRefusalStrike(phone) {
       if (!phone) return false;
-      const custRecord = customerDataMap[phone];
-      // If Owner explicitly unblocked COD after a strike, respect owner override
-      if (custRecord && custRecord.codUnblockedAt) {
-        const lastRefusal = rawOrdersAll
-          .filter(o => o.customerPhone === phone && (o.status || '').includes('Refused'))
-          .reduce((maxT, o) => Math.max(maxT, Number(o.refusedAt || o.createdAt || 0)), 0);
-        if (Number(custRecord.codUnblockedAt) >= lastRefusal) {
-          return false;
-        }
-      }
-      if (custRecord && custRecord.codBlocked === true) return true;
-      return rawOrdersAll.some(o => o.customerPhone === phone && (o.status || '').includes('Refused'));
+      return visibleOrdersCache.some(o => o.customerPhone === phone && (o.status || '').includes('Refused'));
     }
 
     window.goToPayment = () => {
@@ -1316,7 +1009,7 @@
       const landmark = document.getElementById('addrLandmarkInput').value.trim();
 
       if (!gpsDetected) {
-        alert("Pehle 'Detect GPS' button dabakar apni live GPS location measure karein ya Saved Home/Shop chunein!");
+        alert("Pehle 'Detect GPS' button dabakar apni live GPS location measure karein!");
         return;
       }
       if (house.length < 2 || landmark.length < 3) {
@@ -1348,16 +1041,13 @@
       if (codBlocked) {
         codRadio.disabled = true;
         codRadio.checked = false;
-        const upiRadio = document.querySelector('input[name="payMethod"][value="Online UPI"]');
-        if (upiRadio) upiRadio.checked = true;
-        document.getElementById('upiDetailsBox').classList.remove('hidden');
-        codSub.innerText = "COD blocked due to previous doorstep refusal — Contact Cafe or pay Online";
+        document.querySelector('input[name="payMethod"][value="Online UPI"]').checked = true;
+        window.toggleUpiBox(true);
+        codSub.innerText = "COD blocked due to previous doorstep refusal — Pay via UPI";
         codSub.className = "text-[11px] font-bold text-red-600";
         codLabel.classList.add('opacity-60');
       } else {
         codRadio.disabled = false;
-        codRadio.checked = true;
-        document.getElementById('upiDetailsBox').classList.add('hidden');
         codSub.innerText = "Order milne par cash dein";
         codSub.className = "text-[11px] text-slate-500";
         codLabel.classList.remove('opacity-60');
@@ -1375,17 +1065,15 @@
     };
 
     window.toggleUpiBox = (isUpi) => {
-      if (isUpi) {
-        alert("⚠️ ऑनलाइन पेमेंट सिस्टम अभी अपडेट हो रहा है (जल्द उपलब्ध होगा)। कृपया अभी Cash on Delivery (COD) चुनें।");
-        const codRadio = document.getElementById('codRadioInput');
-        if (codRadio && !codRadio.disabled) {
-          codRadio.checked = true;
-          document.getElementById('upiDetailsBox').classList.add('hidden');
-          return;
-        }
-      }
-      document.getElementById('upiDetailsBox').classList.add('hidden');
-    };
+  if (isUpi) {
+    alert("⚠️ ऑनलाइन पेमेंट सिस्टम अभी अपडेट हो रहा है (जल्द उपलब्ध होगा)। कृपया अभी Cash on Delivery (COD) चुनें।");
+    const codRadio = document.getElementById('codRadioInput');
+    if (codRadio) codRadio.checked = true;
+    document.getElementById('upiDetailsBox').classList.add('hidden');
+    return;
+  }
+  document.getElementById('upiDetailsBox').classList.add('hidden');
+};
     
     window.copyUpiId = () => {
       navigator.clipboard.writeText(OWNER_UPI_ID);
@@ -1393,9 +1081,10 @@
     };
 
     window.launchUpiApp = () => {
-      upiAppOpened = true;
-      window.location.href = "upi://pay?pa=paytmqr723vxq@ptys&pn=Paytm";
-    };
+  upiAppOpened = true;
+  window.location.href = "upi://pay?pa=paytmqr723vxq@ptys&pn=Paytm";
+};
+    
 
     window.submitRealOrder = async () => {
       const selected = document.querySelector('input[name="payMethod"]:checked');
@@ -1432,7 +1121,6 @@
         customerPhone: currentUser.phone,
         payerName: payMethod.includes('UPI') ? (payerName || currentUser.name) : null,
         address: `${house}, ${landmark}`,
-        addressLabel: activeAddressMode,
         distanceKm: calculatedKm,
         gpsLink: userCoords ? `https://maps.google.com/?q=${userCoords.lat},${userCoords.lng}` : null,
         items: itemsList,
@@ -1470,36 +1158,6 @@
       return Boolean(o.ownerReceivedOk) && Boolean(o.customerReceivedOk);
     }
 
-    // Customer: Delete single order from own history view (Owner records stay intact)
-    window.deleteSingleCustomerOrder = (orderId) => {
-      if (!confirm("Kya aap apne account ki history se is order ko hatana chahte hain?")) return;
-      refreshCustomerHiddenIds();
-      saveCustomerHiddenIds([...customerHiddenOrderIds, orderId]);
-      renderCustomerOrdersList();
-    };
-
-    // Customer: Delete all order history from own view (Owner records stay intact)
-    window.deleteAllCustomerHistory = () => {
-      const myDocs = rawOrdersAll.filter(o => o.customerPhone === currentUser?.phone);
-      if (myDocs.length === 0) {
-        alert("Aapki history mein koi order nahi hai.");
-        return;
-      }
-      if (!confirm("Kya aap apni poori order history delete karna chahte hain? (Cafe/Owner ka record safe rahega)")) return;
-      refreshCustomerHiddenIds();
-      const allIds = myDocs.map(o => o.id);
-      saveCustomerHiddenIds([...customerHiddenOrderIds, ...allIds]);
-      renderCustomerOrdersList();
-      alert("Aapki order history delete ho gayi!");
-    };
-
-    // Customer: Restore hidden orders if needed
-    window.restoreCustomerHistory = () => {
-      saveCustomerHiddenIds([]);
-      renderCustomerOrdersList();
-      alert("Aapki order history wapas dikh rahi hai.");
-    };
-
     window.cancelOrderByCustomer = async (orderId, currentStatus) => {
       if ((currentStatus || '').includes('Preparing') || (currentStatus || '').includes('Out for Delivery') || (currentStatus || '').includes('Cleared') || (currentStatus || '').includes('Cancelled')) {
         alert("Order accept/prepare hone ke baad cancel nahi ho sakta.");
@@ -1512,94 +1170,46 @@
           if (!snap.exists()) return;
           const st = snap.data().status || '';
           if (!st.includes('Pending Cafe')) return;
-          tx.update(ref, {
-            status: 'Cancelled by Customer',
-            cancelledAt: Date.now()
-          });
+          tx.update(ref, { status: 'Cancelled by Customer' });
         });
-
-        await sendPushNotification({
-          targetTag: { key: "role", value: "owner" },
-          title: "❌ Order Cancelled - Golu Restaurant",
-          message: `${currentUser?.name || "Customer"} (${currentUser?.phone || ""}) ne order cancel kar diya hai.`
-        });
+        fetch("https://golu-order-push.vk2123783.workers.dev/", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    title: "❌ Order Cancelled - Golu Restaurant",
+    message: `${currentUser?.name || "Customer"} (${currentUser?.phone || ""}) ne order cancel kar diya hai.`
+  })
+}).catch(() => {});
+        
       }
     };
 
     window.customerConfirmReceivedOk = async (orderId) => {
-      let ordData = null;
       await runTransaction(db, async (tx) => {
         const ref = doc(db, "orders", orderId);
         const snap = await tx.get(ref);
         if (!snap.exists()) return;
-        ordData = snap.data();
-        const ownerDone = Boolean(ordData.ownerReceivedOk);
+        const ownerDone = Boolean(snap.data().ownerReceivedOk);
         const nextStatus = ownerDone ? 'Cleared & Completed ✓' : 'Customer OK (Waiting Owner OK)';
         tx.update(ref, {
           customerReceivedOk: true,
-          customerOkAt: Date.now(),
           status: nextStatus
         });
       });
-
-      await sendPushNotification({
-        targetTag: { key: "role", value: "owner" },
-        title: "👍 Customer Received OK - Golu Restaurant",
-        message: `${ordData?.customerName || currentUser?.name || "Customer"} (${ordData?.customerPhone || currentUser?.phone || ""}) ne order par OK kar diya hai.`
-      });
     };
-
-    function formatOrderEtaText(o) {
-      if (!o.estimatedDeliveryAt) return "";
-      const etaMs = Number(o.estimatedDeliveryAt);
-      const clock = new Date(etaMs).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-      const leftMins = Math.max(0, Math.ceil((etaMs - Date.now()) / 60000));
-      const delayPart = o.etaDelayNote ? ` • ⚠️ ${o.etaDelayNote}` : "";
-      return `🕒 Est. Delivery: ${clock} (~${leftMins} min)${delayPart}`;
-    }
-
-    function renderOrderProgressTracker(status) {
-      const s = (status || '').toLowerCase();
-      if (s.includes('cancel') || s.includes('refused') || s.includes('not available') || s.includes('not received')) {
-        return '';
-      }
-      const step1 = true;
-      const step2 = s.includes('accept') || s.includes('preparing') || s.includes('out for delivery') || s.includes('ok') || s.includes('cleared');
-      const step3 = s.includes('out for delivery') || s.includes('ok') || s.includes('cleared');
-      const step4 = s.includes('cleared') || s.includes('completed');
-
-      return `
-        <div class="grid grid-cols-4 gap-1 text-[9px] font-bold text-center pt-1">
-          <div class="py-1 rounded ${step1 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-400'}">1. Placed</div>
-          <div class="py-1 rounded ${step2 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-400'}">2. Preparing</div>
-          <div class="py-1 rounded ${step3 ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-400'}">3. On Way</div>
-          <div class="py-1 rounded ${step4 ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400'}">4. Delivered</div>
-        </div>
-      `;
-    }
 
     function renderCustomerOrdersList() {
       const list = document.getElementById('customerOrdersList');
       if (!list) return;
-      refreshCustomerHiddenIds();
+      const myDocs = visibleOrdersCache.filter(o => o.customerPhone === currentUser?.phone);
 
-      // Always use rawOrdersAll so Customer's order history is NEVER erased by Owner's Clear History
-      const allMyDocs = rawOrdersAll.filter(o => o.customerPhone === currentUser?.phone);
-      const myDocs = allMyDocs.filter(o => !customerHiddenOrderIds.includes(o.id));
-
-      const restoreBtn = document.getElementById('restoreCustomerHistoryBtn');
-      if (restoreBtn) {
-        const hasHiddenMyOrders = allMyDocs.some(o => customerHiddenOrderIds.includes(o.id));
-        restoreBtn.classList.toggle('hidden', !hasHiddenMyOrders);
-      }
-
-      const clearedOnly = allMyDocs.filter(isOrderClearedDualOk);
+      const clearedOnly = myDocs.filter(isOrderClearedDualOk);
       document.getElementById('accTotalOrdersCount').innerText = clearedOnly.length;
       const totalSpent = clearedOnly.reduce((sum, o) => sum + (Number(o.grandTotal) || 0), 0);
       document.getElementById('accTotalSpent').innerText = totalSpent;
 
       if (myDocs.length === 0) {
-        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Abhi aapki order history khali hai.</p>`;
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Abhi tak aapne koi order nahi kiya hai.</p>`;
         return;
       }
       list.innerHTML = myDocs.map(o => {
@@ -1607,24 +1217,14 @@
         const isClosed = (o.status || '').includes('Cancelled') || (o.status || '').includes('Refused') || (o.status || '').includes('Not Available') || (o.status || '').includes('Payment Not Received');
         const custOk = Boolean(o.customerReceivedOk);
         const ownerOk = Boolean(o.ownerReceivedOk);
-        const etaText = !isClosed ? formatOrderEtaText(o) : '';
 
         return `
           <div class="border border-slate-200 rounded-2xl p-4 bg-white shadow-sm space-y-2">
             <div class="flex justify-between items-center gap-2">
-              <span class="text-[11px] font-extrabold ${isClosed ? 'text-red-700 bg-red-50' : 'text-amber-700 bg-amber-50'} px-2.5 py-1 rounded-full">${o.status}</span>
-              <div class="flex items-center gap-2">
-                <span class="text-sm font-extrabold text-slate-900">₹${o.grandTotal}</span>
-                <button type="button" onclick="window.deleteSingleCustomerOrder('${o.id}')" title="Delete this order from my history" class="text-[10px] font-bold text-slate-400 hover:text-red-600 px-1.5 py-0.5 rounded bg-slate-100">🗑️</button>
-              </div>
+              <span class="text-[11px] font-extrabold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">${o.status}</span>
+              <span class="text-sm font-extrabold text-slate-900">₹${o.grandTotal}</span>
             </div>
             <p class="text-xs font-bold text-slate-800">${o.items.join(', ')}</p>
-            ${renderOrderProgressTracker(o.status)}
-            ${etaText ? `
-              <p class="text-[11px] font-extrabold text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-xl">
-                ${etaText}
-              </p>
-            ` : ''}
             <div class="flex justify-between items-center text-[10px] text-slate-500 pt-1 border-t border-slate-100">
               <span>📅 ${o.orderDate || 'Recent'}</span>
               <span>${o.paymentMethod}</span>
@@ -1644,10 +1244,11 @@
               </button>
             ` : ''}
             ${!isClosed ? `
-              <a href="tel:+918218833498" class="mt-2.5 w-full inline-flex items-center justify-center gap-2 bg-green-600 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-sm">
-                📞 Order Delay? Call Cafe (8218833498)
-              </a>
-            ` : ''}
+  <a href="tel:+918218833498" class="mt-2.5 w-full inline-flex items-center justify-center gap-2 bg-green-600 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-sm">
+    📞 Order Delay? Call Cafe (8218833498)
+  </a>
+` : ''}
+
           </div>
         `;
       }).join('');
@@ -1664,7 +1265,7 @@
 
     window.openAdminModal = () => {
       if (localStorage.getItem(OWNER_SESSION_KEY) === '1') {
-        initOneSignalSafe(true, currentUser?.phone || null);
+        initOneSignalSafe(true);
         syncConfigInputs();
         window.showScreen('admin');
         renderAdminOrdersAndAlerts();
@@ -1682,7 +1283,7 @@
         localStorage.setItem(OWNER_SESSION_KEY, '1');
         window.closeAdminModal();
         document.getElementById('adminPasswordInput').value = '';
-        initOneSignalSafe(true, currentUser?.phone || null);
+        initOneSignalSafe(true);
         syncConfigInputs();
         window.showScreen('admin');
         renderAdminOrdersAndAlerts();
@@ -1726,52 +1327,14 @@
       alert("Owner password successfully update ho gaya!");
     };
 
-    // Owner: Clear specific date's history only
-    window.clearOwnerHistoryByDate = () => {
-      const inp = document.getElementById('clearHistoryDateInput');
-      const targetDate = inp?.value;
-      if (!targetDate) {
-        alert("Kripya pehle ek date chunein!");
-        return;
-      }
-      if (!confirm(`Kya aap sirf ${targetDate} ki order history Owner Panel se clear karna chahte hain? Baaki dinon ka data safe rahega.`)) return;
-      if (!ownerClearedDates.includes(targetDate)) {
-        ownerClearedDates.push(targetDate);
-        localStorage.setItem('mytea_owner_cleared_dates', JSON.stringify(ownerClearedDates));
-      }
-      applyHistoryCutoff();
-      alert(`${targetDate} ki history Owner Panel se clear ho gayi!`);
-    };
-
-    // Owner: Restore a previously cleared date if needed
-    window.restoreOwnerClearedDate = (dateStr) => {
-      ownerClearedDates = ownerClearedDates.filter(d => d !== dateStr);
-      localStorage.setItem('mytea_owner_cleared_dates', JSON.stringify(ownerClearedDates));
-      applyHistoryCutoff();
-    };
-
-    function renderClearedDatesChips() {
-      const wrap = document.getElementById('clearedDatesList');
-      if (!wrap) return;
-      if (!ownerClearedDates || ownerClearedDates.length === 0) {
-        wrap.innerHTML = `<span class="text-[10px] text-slate-500">Koi specific date clear nahi hai.</span>`;
-        return;
-      }
-      wrap.innerHTML = ownerClearedDates.map(d => `
-        <button type="button" onclick="window.restoreOwnerClearedDate('${d}')" title="Click to restore this date" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600 px-2 py-0.5 rounded-full font-bold">
-          ${d} ✕
-        </button>
-      `).join('');
-    }
-
-    // Owner: Clear all history until now (Customer data stays safe)
     window.resetOrderHistoryForFreshStart = async () => {
-      if (!confirm("Kya aap abhi tak ki saari Owner Panel order history clear karna chahte hain? Customer ke phone mein unka order record safe rahega.")) return;
+      if (!confirm("Kya aap purani saari order history clear karke bilkul fresh start karna chahte hain?")) return;
       const nowTs = Date.now();
-      ownerHistoryResetAt = nowTs;
-      localStorage.setItem('mytea_owner_history_reset_at', String(nowTs));
+      historyResetAt = nowTs;
+      localStorage.setItem('mytea_history_reset_at', String(nowTs));
+      await setDoc(doc(db, "settings", "cafe"), { historyResetAt: nowTs }, { merge: true });
       applyHistoryCutoff();
-      alert("Owner Panel history clear ho gayi! Customer ki history safe hai.");
+      alert("History clear ho gayi! App ab bilkul fresh mode mein hai.");
     };
 
     window.switchAdminTab = (tab) => {
@@ -1790,7 +1353,7 @@
     };
 
     window.enablePushAlerts = async () => {
-      initOneSignalSafe(true, currentUser?.phone || null);
+      initOneSignalSafe(true);
       if ("Notification" in window) {
         const perm = await Notification.requestPermission();
         if (perm === "granted") {
@@ -1805,8 +1368,8 @@
     window.openOwnerWhatsAppAlert = () => {
       const latest = visibleOrdersCache[0];
       const msg = latest
-        ? `Golu Restaurant Order Alert (${OWNER_NAME} • ${OWNER_PHONE}): ${latest.customerName} (${latest.customerPhone}) - ₹${latest.grandTotal} [${latest.paymentMethod}] - ${latest.items.join(', ')}`
-        : `Golu Restaurant Owner Alert Check (${OWNER_NAME} • ${OWNER_PHONE}) - Active Dashboard`;
+        ? `My Tea Order Alert (${OWNER_NAME} • ${OWNER_PHONE}): ${latest.customerName} (${latest.customerPhone}) - ₹${latest.grandTotal} [${latest.paymentMethod}] - ${latest.items.join(', ')}`
+        : `My Tea Owner Alert Check (${OWNER_NAME} • ${OWNER_PHONE}) - Active Dashboard`;
       window.open(`https://wa.me/${OWNER_WA_PHONE}?text=${encodeURIComponent(msg)}`, '_blank');
     };
 
@@ -1839,35 +1402,26 @@
       }
     }
 
-    function triggerNewOrderAlertOnce(order) {
+    function startContinuousAlert(orderSummary) {
       const adminScreen = document.getElementById('screen-admin');
-      if (!adminScreen || adminScreen.classList.contains('hidden')) return;
-      if (!order || !order.id || alertedPendingOrderIds.has(order.id)) return;
-
-      alertedPendingOrderIds.add(order.id);
-      const orderSummary = `${order.customerName} (₹${order.grandTotal}) - ${order.items.join(', ')}`;
-      playSingleBeep();
-
+      if (!adminScreen || adminScreen.classList.contains('hidden')) {
+        window.stopAlertRingtone();
+        return;
+      }
       if ("Notification" in window && Notification.permission === "granted") {
-        const notifTag = `new-order-${order.id}`;
-        if (!seenStatusAlertKeys.has(notifTag)) {
-          seenStatusAlertKeys.add(notifTag);
-          try {
-            new Notification("🔔 Naya Order - Golu Restaurant", {
-              body: orderSummary,
-              tag: notifTag,
-              renotify: false
-            });
-          } catch (e) {}
-        }
+        try { new Notification("🔔 Naya Order - My Tea", { body: orderSummary }); } catch (e) {}
       }
-    }
-
-    function clearOrderAlertState(orderId) {
-      if (orderId) {
-        alertedPendingOrderIds.add(orderId);
+      if (!ringInterval) {
+        playSingleBeep();
+        ringInterval = setInterval(() => {
+          const screen = document.getElementById('screen-admin');
+          if (!screen || screen.classList.contains('hidden')) {
+            window.stopAlertRingtone();
+            return;
+          }
+          playSingleBeep();
+        }, 2500);
       }
-      window.stopAlertRingtone();
     }
 
     window.stopAlertRingtone = () => {
@@ -1878,30 +1432,33 @@
     };
 
     window.ownerConfirmReceivedOk = async (orderId) => {
-      clearOrderAlertState(orderId);
-      let customerPhone = "";
-      await runTransaction(db, async (tx) => {
-        const ref = doc(db, "orders", orderId);
-        const snap = await tx.get(ref);
-        if (!snap.exists()) return;
-        customerPhone = snap.data().customerPhone || "";
-        const custDone = Boolean(snap.data().customerReceivedOk);
-        const nextStatus = custDone ? 'Cleared & Completed ✓' : 'Owner OK (Waiting Customer)';
-        tx.update(ref, {
-          ownerReceivedOk: true,
-          ownerOkAt: Date.now(),
-          status: nextStatus
-        });
-      });
+  let customerPhone = "";
+  await runTransaction(db, async (tx) => {
+    const ref = doc(db, "orders", orderId);
+    const snap = await tx.get(ref);
+    if (!snap.exists()) return;
+    customerPhone = snap.data().customerPhone || "";
+    const custDone = Boolean(snap.data().customerReceivedOk);
+    const nextStatus = custDone ? 'Cleared & Completed ✓' : 'Owner OK (Waiting Customer)';
+    tx.update(ref, {
+      ownerReceivedOk: true,
+      status: nextStatus
+    });
+  });
 
-      if (customerPhone) {
-        await sendPushNotification({
-          targetPhone: customerPhone,
-          title: "🎉 Order Delivered - Golu Restaurant",
-          message: "Aapka order deliver ho gaya hai! Dhanyawad, khane ka anand lein."
-        });
-      }
-    };
+  if (customerPhone) {
+    fetch("https://golu-order-push.vk2123783.workers.dev/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        targetPhone: customerPhone,
+        title: "🎉 Order Delivered - Golu Restaurant",
+        message: "Aapka order deliver ho gaya hai! Dhanyawad, khane ka anand lein."
+      })
+    }).catch(() => {});
+  }
+};
+    
 
     window.handlePaymentNotReceived = async (orderId, amount) => {
       await runTransaction(db, async (tx) => {
@@ -1932,85 +1489,24 @@
     };
 
     window.handleDoorstepRefused = async (orderId) => {
-      let customerPhone = "";
       await runTransaction(db, async (tx) => {
         const ref = doc(db, "orders", orderId);
-        const snap = await tx.get(ref);
-        if (snap.exists()) customerPhone = snap.data().customerPhone || "";
         tx.update(ref, {
           status: 'Cancelled at Doorstep (Refused)',
-          refusedAt: Date.now(),
           ownerReceivedOk: false,
           customerReceivedOk: false
         });
       });
-      if (customerPhone) {
-        try {
-          await setDoc(doc(db, "customers", customerPhone), {
-            codBlocked: true,
-            codBlockedAt: Date.now()
-          }, { merge: true });
-        } catch (e) {}
-      }
-      alert("Doorstep Refused mark ho gaya! Is customer number par COD block lag gayi hai.");
-    };
-
-    window.ownerUnblockCustomerCod = async (customerPhone) => {
-      if (!customerPhone) return;
-      if (!confirm(`Kya aap ${customerPhone} ka COD block hatana chahte hain?`)) return;
-      try {
-        await setDoc(doc(db, "customers", customerPhone), {
-          codBlocked: false,
-          codUnblockedAt: Date.now()
-        }, { merge: true });
-        alert(`${customerPhone} ke liye COD wapas chalu ho gaya hai!`);
-      } catch (e) {
-        alert("COD unblock karne mein error aaya, dobara koshish karein.");
-      }
-    };
-
-    window.ownerSetDeliveryEta = async (orderId, isDelayUpdate = false) => {
-      const minsInp = document.getElementById(`etaMins_${orderId}`);
-      const noteInp = document.getElementById(`etaNote_${orderId}`);
-      const mins = Math.max(1, Number(minsInp?.value) || 20);
-      const note = (noteInp?.value || '').trim();
-      const etaTimestamp = Date.now() + mins * 60 * 1000;
-
-      let customerPhone = "";
-      await runTransaction(db, async (tx) => {
-        const ref = doc(db, "orders", orderId);
-        const snap = await tx.get(ref);
-        if (snap.exists()) customerPhone = snap.data().customerPhone || "";
-        tx.update(ref, {
-          etaMinutes: mins,
-          estimatedDeliveryAt: etaTimestamp,
-          etaDelayNote: isDelayUpdate ? (note || `Delay update (+${mins} min)`) : note,
-          etaUpdatedAt: Date.now()
-        });
-      });
-
-      const etaClock = new Date(etaTimestamp).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-      if (customerPhone) {
-        await sendPushNotification({
-          targetPhone: customerPhone,
-          title: isDelayUpdate ? "⏱️ Delivery Time Updated - Golu Restaurant" : "🕒 Delivery Time Set - Golu Restaurant",
-          message: `Aapka order lagbhag ${etaClock} (${mins} min) tak aayega.${note ? ` Note: ${note}` : ''}`
-        });
-      }
-
-      alert(`Delivery time ${isDelayUpdate ? 'updated' : 'set'}: ~${etaClock} (${mins} min)`);
+      alert("Doorstep Refused mark ho gaya! Is customer number par COD strike lag gayi hai.");
     };
 
     function renderAdminOrdersAndAlerts() {
-      // Clean up any stale interval so beep never loops continuously
-      window.stopAlertRingtone();
-
       const pendingOrders = visibleOrdersCache.filter(o => (o.status || '').includes('Pending Cafe'));
+
       if (pendingOrders.length > 0 && !document.getElementById('screen-admin').classList.contains('hidden')) {
-        const unalerted = pendingOrders.find(o => !alertedPendingOrderIds.has(o.id));
-        if (unalerted) {
-          triggerNewOrderAlertOnce(unalerted);
-        }
+        startContinuousAlert(`${pendingOrders[0].customerName}: ₹${pendingOrders[0].grandTotal}`);
+      } else {
+        window.stopAlertRingtone();
       }
 
       const container = document.getElementById('adminOrdersList');
@@ -2021,23 +1517,12 @@
       } else {
         container.innerHTML = visibleOrdersCache.map(o => {
           const isNew = (o.status || '').includes('Pending Cafe');
-          const isCancelledByCust = (o.status || '').includes('Cancelled by Customer');
-          const isAnyCancelled = (o.status || '').toLowerCase().includes('cancel') || (o.status || '').toLowerCase().includes('refused');
           const isUpi = (o.paymentMethod || '').includes('UPI');
           const ownerOk = Boolean(o.ownerReceivedOk);
           const custOk = Boolean(o.customerReceivedOk);
-          const isCodBlocked = hasCodRefusalStrike(o.customerPhone);
-          const etaDisplay = formatOrderEtaText(o);
 
           return `
-            <div class="bg-slate-800 border ${isCancelledByCust ? 'border-red-500 ring-2 ring-red-500/30' : (isNew ? 'border-amber-400 ring-2 ring-amber-400/30' : 'border-slate-700')} rounded-2xl p-3.5 space-y-2">
-              ${isCancelledByCust ? `
-                <div class="bg-red-950 border border-red-500 text-red-200 px-3 py-2 rounded-xl text-xs font-extrabold flex items-center justify-between">
-                  <span>❌ CANCELLED BY CUSTOMER</span>
-                  <span class="text-[10px] uppercase">Order Cancelled</span>
-                </div>
-              ` : ''}
-
+            <div class="bg-slate-800 border ${isNew ? 'border-amber-400 ring-2 ring-amber-400/30' : 'border-slate-700'} rounded-2xl p-3.5 space-y-2">
               <div class="flex justify-between items-start">
                 <div>
                   <p class="font-bold text-sm text-white">${o.customerName} • <a href="tel:${o.customerPhone}" class="text-amber-300 underline">${o.customerPhone}</a></p>
@@ -2053,40 +1538,14 @@
                 <span class="font-bold ${isUpi ? 'text-sky-400' : 'text-emerald-400'}">
                   ${isUpi ? '💳 Online UPI (Check UPI App)' : '💵 Cash on Delivery'}
                 </span>
-                <span class="font-bold ${isAnyCancelled ? 'text-red-400' : 'text-amber-400'}">${o.status}</span>
+                <span class="font-bold text-amber-400">${o.status}</span>
               </div>
-
-              ${etaDisplay ? `<p class="text-[11px] font-bold text-amber-300 bg-slate-900/80 px-2.5 py-1.5 rounded-lg">${etaDisplay}</p>` : ''}
-
               <div class="text-[10px] bg-slate-900/70 px-2.5 py-1.5 rounded-lg flex justify-between font-bold">
                 <span class="${ownerOk ? 'text-emerald-400' : 'text-slate-400'}">Owner OK: ${ownerOk ? '✓' : 'No'}</span>
                 <span class="${custOk ? 'text-emerald-400' : 'text-slate-400'}">Customer OK: ${custOk ? '✓' : 'No'}</span>
               </div>
 
-              ${isCodBlocked ? `
-                <div class="bg-red-950/70 border border-red-500/40 px-2.5 py-2 rounded-xl flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-bold text-red-200">🚫 Customer COD Blocked</span>
-                  <button type="button" onclick="window.ownerUnblockCustomerCod('${o.customerPhone}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-lg">
-                    Unblock COD
-                  </button>
-                </div>
-              ` : ''}
-
-              ${!isAnyCancelled ? `
-                <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 space-y-2">
-                  <p class="text-[10px] font-extrabold text-amber-300 uppercase">Set / Update Delivery Time (ETA)</p>
-                  <div class="flex gap-1.5">
-                    <input id="etaMins_${o.id}" type="number" min="1" value="${o.etaMinutes || 25}" placeholder="Mins" class="w-20 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white font-bold" />
-                    <input id="etaNote_${o.id}" type="text" value="${o.etaDelayNote || ''}" placeholder="Delay note (optional)" class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" />
-                  </div>
-                  <div class="grid grid-cols-2 gap-1.5">
-                    <button type="button" onclick="window.ownerSetDeliveryEta('${o.id}', false)" class="bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold py-1.5 rounded-lg">Set Delivery Time</button>
-                    <button type="button" onclick="window.ownerSetDeliveryEta('${o.id}', true)" class="bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-bold py-1.5 rounded-lg">Update Delay Time</button>
-                  </div>
-                </div>
-              ` : ''}
-
-              <div class="grid grid-cols-2 gap-1.5 pt-1">
+              <div class="grid grid-cols-2 gap-1.5 pt-2">
                 <button type="button" onclick="window.updateOrderStatus('${o.id}', 'Accepted & Preparing')" class="bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold py-2 rounded-lg">Accept & Prepare</button>
                 <button type="button" onclick="window.updateOrderStatus('${o.id}', 'Out for Delivery')" class="bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold py-2 rounded-lg">Out for Delivery</button>
                 <button type="button" onclick="window.ownerConfirmReceivedOk('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-2 rounded-lg">${ownerOk ? 'Owner OK ✓' : 'Owner: Received OK'}</button>
@@ -2116,8 +1575,6 @@
     }
 
     window.renderSalesRecords = () => {
-      renderClearedDatesChips();
-
       const clearedAll = visibleOrdersCache.filter(isOrderClearedDualOk);
       const refundAll = visibleOrdersCache.filter(o => (o.status || '').includes('Not Available') || (o.status || '').includes('Cancelled by Customer') || (o.status || '').includes('Payment Not Received'));
       const refusedAll = visibleOrdersCache.filter(o => (o.status || '').includes('Refused'));
@@ -2131,7 +1588,11 @@
 
       const dateEl = document.getElementById('recordDateFilter');
       const selectedDate = (dateEl && dateEl.value) ? dateEl.value : getLocalDateISO();
-      const dayCleared = clearedAll.filter(o => getOrderDateKey(o) === selectedDate);
+      const dayCleared = clearedAll.filter(o => {
+        if (o.dateKey) return o.dateKey === selectedDate;
+        if (o.createdAt) return getLocalDateISO(new Date(o.createdAt)) === selectedDate;
+        return false;
+      });
 
       const dayRev = dayCleared.reduce((s, o) => s + (Number(o.grandTotal) || 0), 0);
       document.getElementById('recDayOrders').innerText = dayCleared.length;
@@ -2169,35 +1630,36 @@
     };
 
     window.updateOrderStatus = async (orderId, newStatus) => {
-      clearOrderAlertState(orderId);
-      let customerPhone = "";
-      await runTransaction(db, async (tx) => {
-        const ref = doc(db, "orders", orderId);
-        const snap = await tx.get(ref);
-        if (snap.exists()) customerPhone = snap.data().customerPhone || "";
-        tx.update(ref, {
-          status: newStatus,
-          statusUpdatedAt: Date.now()
-        });
-      });
+  let customerPhone = "";
+  await runTransaction(db, async (tx) => {
+    const ref = doc(db, "orders", orderId);
+    const snap = await tx.get(ref);
+    if (snap.exists()) customerPhone = snap.data().customerPhone || "";
+    tx.update(ref, { status: newStatus });
+  });
 
-      if (customerPhone) {
-        let notifTitle = "🔔 Order Update - Golu Restaurant";
-        let notifMsg = `Aapke order ka status ab '${newStatus}' hai.`;
-        if (newStatus.includes("Accept")) {
-          notifTitle = "✅ Order Accepted - Golu Restaurant";
-          notifMsg = "Badhai ho! Aapka order accept ho gaya hai aur ban raha hai.";
-        } else if (newStatus.includes("Out for Delivery")) {
-          notifTitle = "🛵 Out for Delivery - Golu Restaurant";
-          notifMsg = "Aapka order raste mein hai, jald hi aapke paas pahuchega!";
-        }
-        await sendPushNotification({
-          targetPhone: customerPhone,
-          title: notifTitle,
-          message: notifMsg
-        });
-      }
-    };
+  if (customerPhone) {
+    let notifTitle = "🔔 Order Update - Golu Restaurant";
+    let notifMsg = `Aapke order ka status ab '${newStatus}' hai.`;
+    if (newStatus.includes("Accept")) {
+      notifTitle = "✅ Order Accepted - Golu Restaurant";
+      notifMsg = "Badhai ho! Aapka order accept ho gaya hai aur ban raha hai.";
+    } else if (newStatus.includes("Out for Delivery")) {
+      notifTitle = "🛵 Out for Delivery - Golu Restaurant";
+      notifMsg = "Aapka order raste mein hai, jald hi aapke paas pahuchega!";
+    }
+    fetch("https://golu-order-push.vk2123783.workers.dev/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        targetPhone: customerPhone,
+        title: notifTitle,
+        message: notifMsg
+      })
+    }).catch(() => {});
+  }
+};
+    
 
     window.addNewMenuItem = async () => {
       const name = document.getElementById('newItemName').value.trim();
@@ -2275,7 +1737,17 @@
       }
     };
 
-
+    window.setCafeLocationHere = () => {
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        cafeSettings.cafeLat = pos.coords.latitude;
+        cafeSettings.cafeLng = pos.coords.longitude;
+        await setDoc(doc(db, "settings", "cafe"), {
+          cafeLat: cafeSettings.cafeLat,
+          cafeLng: cafeSettings.cafeLng
+        }, { merge: true });
+        alert("Cafe GPS location successfully save ho gayi!");
+      });
+    };
 
     safeRenderIcons();
 
@@ -2285,67 +1757,67 @@
       bootAppState();
     }
   </script>
-
   <!-- Razorpay Approval Footer & Policies -->
-  <footer class="mt-8 mb-6 mx-4 px-4 py-5 bg-slate-900 text-slate-300 rounded-2xl text-xs border border-slate-800">
-    <div class="text-center space-y-2">
-      <h4 class="text-sm font-bold text-amber-400">Golu Restaurant</h4>
-      <p>📍 Local Delivery Zone (1-3 KM), Uttar Pradesh, India</p>
-      <p>📞 Support: +91-9536196469 | ✉️ support@golurestaurant.in</p>
-      <div class="flex flex-wrap justify-center gap-3 pt-2 text-amber-300 underline">
-        <button type="button" onclick="openPolicyModal('terms')">Terms & Conditions</button>
-        <button type="button" onclick="openPolicyModal('privacy')">Privacy Policy</button>
-        <button type="button" onclick="openPolicyModal('refund')">Refund & Cancellation</button>
-        <button type="button" onclick="openPolicyModal('shipping')">Delivery Policy</button>
-      </div>
-      <p class="text-[10px] text-slate-500 pt-2">© 2026 Golu Restaurant. All Rights Reserved.</p>
+<footer class="mt-8 mb-6 mx-4 px-4 py-5 bg-slate-900 text-slate-300 rounded-2xl text-xs border border-slate-800">
+  <div class="text-center space-y-2">
+    <h4 class="text-sm font-bold text-amber-400">Golu Restaurant</h4>
+    <p>📍 Local Delivery Zone (1-3 KM), Uttar Pradesh, India</p>
+    <p>📞 Support: +91-9536196469 | ✉️ support@golurestaurant.in</p>
+    <div class="flex flex-wrap justify-center gap-3 pt-2 text-amber-300 underline">
+      <button type="button" onclick="openPolicyModal('terms')">Terms & Conditions</button>
+      <button type="button" onclick="openPolicyModal('privacy')">Privacy Policy</button>
+      <button type="button" onclick="openPolicyModal('refund')">Refund & Cancellation</button>
+      <button type="button" onclick="openPolicyModal('shipping')">Delivery Policy</button>
     </div>
-  </footer>
-
-  <div id="policyModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 text-slate-200 space-y-3">
-      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
-        <h3 id="policyTitle" class="font-bold text-amber-400 text-sm">Policy</h3>
-        <button type="button" onclick="document.getElementById('policyModal').classList.add('hidden')" class="text-slate-400 text-lg font-bold">✕</button>
-      </div>
-      <p id="policyContent" class="text-xs leading-relaxed text-slate-300"></p>
-    </div>
+    <p class="text-[10px] text-slate-500 pt-2">© 2026 Golu Restaurant. All Rights Reserved.</p>
   </div>
+</footer>
 
-  <script>
-    window.addEventListener('DOMContentLoaded', () => {
-      const codRadio = document.getElementById('codRadioInput');
-      const upiBox = document.getElementById('upiDetailsBox');
-      if (codRadio) codRadio.checked = true;
-      if (upiBox) upiBox.classList.add('hidden');
-    });
+<div id="policyModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+  <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 text-slate-200 space-y-3">
+    <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+      <h3 id="policyTitle" class="font-bold text-amber-400 text-sm">Policy</h3>
+      <button type="button" onclick="document.getElementById('policyModal').classList.add('hidden')" class="text-slate-400 text-lg font-bold">✕</button>
+    </div>
+    <p id="policyContent" class="text-xs leading-relaxed text-slate-300"></p>
+  </div>
+</div>
 
-    function openPolicyModal(type) {
-      const titleEl = document.getElementById('policyTitle');
-      const contentEl = document.getElementById('policyContent');
-      const policies = {
-        terms: {
-          title: "Terms & Conditions",
-          text: "Welcome to Golu Restaurant. By placing an order, you agree to provide accurate delivery address and contact details. Prices of Tea, Burgers, and Pizza are clearly displayed in INR."
-        },
-        privacy: {
-          title: "Privacy Policy",
-          text: "We collect your name, phone number, and delivery address strictly for fulfilling your food order. We never sell or share your personal data."
-        },
-        refund: {
-          title: "Refund & Cancellation Policy",
-          text: "Orders can only be cancelled before the restaurant accepts and starts preparing the food. For failed online transactions, refunds are processed within 5-7 business days."
-        },
-        shipping: {
-          title: "Delivery Policy",
-          text: "Fresh food is delivered within a 1 to 3 km radius of Golu Restaurant within 20 to 40 minutes."
-        }
-      };
-      titleEl.innerText = policies[type].title;
-      contentEl.innerText = policies[type].text;
-      document.getElementById('policyModal').classList.remove('hidden');
-    }
-  </script>
+<script>
+  // पेज लोड होते ही Cash on Delivery को डिफ़ॉल्ट चुनें
+  window.addEventListener('DOMContentLoaded', () => {
+    const codRadio = document.getElementById('codRadioInput');
+    const upiBox = document.getElementById('upiDetailsBox');
+    if (codRadio) codRadio.checked = true;
+    if (upiBox) upiBox.classList.add('hidden');
+  });
+
+  function openPolicyModal(type) {
+    const titleEl = document.getElementById('policyTitle');
+    const contentEl = document.getElementById('policyContent');
+    const policies = {
+      terms: {
+        title: "Terms & Conditions",
+        text: "Welcome to Golu Restaurant. By placing an order, you agree to provide accurate delivery address and contact details. Prices of Tea, Burgers, and Pizza are clearly displayed in INR."
+      },
+      privacy: {
+        title: "Privacy Policy",
+        text: "We collect your name, phone number, and delivery address strictly for fulfilling your food order. We never sell or share your personal data."
+      },
+      refund: {
+        title: "Refund & Cancellation Policy",
+        text: "Orders can only be cancelled before the restaurant accepts and starts preparing the food. For failed online transactions, refunds are processed within 5-7 business days."
+      },
+      shipping: {
+        title: "Delivery Policy",
+        text: "Fresh food is delivered within a 1 to 3 km radius of Golu Restaurant within 20 to 40 minutes."
+      }
+    };
+    titleEl.innerText = policies[type].title;
+    contentEl.innerText = policies[type].text;
+    document.getElementById('policyModal').classList.remove('hidden');
+  }
+</script>
   
 </body>
 </html>
