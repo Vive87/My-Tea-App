@@ -639,37 +639,57 @@
       } catch (e) {}
     }
 
+    
     function initOneSignalSafe(isOwner, userPhone = null) {
-      window.OneSignalDeferred = window.OneSignalDeferred || [];
-      window.OneSignalDeferred.push(async function(OneSignal) {
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async function(OneSignal) {
+    try {
+      if (!window.__myteaOneSignalInited) {
+        await OneSignal.init({
+          appId: ONESIGNAL_APP_ID,
+          allowLocalhostAsOrigin: true
+        });
+        window.__myteaOneSignalInited = true;
+      }
+
+      if ("Notification" in window && Notification.permission === "default") {
         try {
-          if (!window.__myteaOneSignalInited) {
-            await OneSignal.init({
-              appId: ONESIGNAL_APP_ID,
-              allowLocalhostAsOrigin: true
-            });
-            window.__myteaOneSignalInited = true;
+          if (OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === "function") {
+            await OneSignal.Notifications.requestPermission();
+          } else {
+            await Notification.requestPermission();
           }
-          if (OneSignal.User && typeof OneSignal.User.addTag === 'function') {
-            if (isOwner) {
-              await OneSignal.User.addTag("role", "owner");
-            }
-            if (userPhone) {
-              await OneSignal.User.addTag("phone", String(userPhone));
-            }
-          }
-          if ("Notification" in window && Notification.permission === "granted") {
-            const cBtn = document.getElementById('custPushBtn');
-            if (cBtn) {
-              cBtn.innerText = "🔔 Alerts On ✓";
-              cBtn.classList.remove('bg-amber-600');
-              cBtn.classList.add('bg-emerald-600');
-            }
-            const oBtn = document.getElementById('notifPermBtn');
-            if (oBtn) oBtn.innerText = "Alert Sound Active ✓";
-          }
-        } catch (err) {}
-      });
+        } catch (e) {}
+      }
+
+      if (OneSignal.User?.PushSubscription?.optIn && Notification.permission === "granted") {
+        try { await OneSignal.User.PushSubscription.optIn(); } catch (e) {}
+      }
+
+      if (OneSignal.User && typeof OneSignal.User.addTag === "function") {
+        if (isOwner) {
+          await OneSignal.User.addTag("role", "owner");
+        }
+        if (userPhone) {
+          await OneSignal.User.addTag("phone", String(userPhone));
+        }
+      }
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        const cBtn = document.getElementById("custPushBtn");
+        if (cBtn) {
+          cBtn.innerText = "🔔 Alerts On ✓";
+          cBtn.classList.remove("bg-amber-600");
+          cBtn.classList.add("bg-emerald-600");
+        }
+        const oBtn = document.getElementById("notifPermBtn");
+        if (oBtn) oBtn.innerText = "Alert Sound Active ✓";
+      }
+    } catch (err) {}
+  });
+    }
+
+      
     }
 
     window.enableCustomerPushAlerts = async () => {
