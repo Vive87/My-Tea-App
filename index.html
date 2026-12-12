@@ -90,9 +90,14 @@
     <section id="screen-menu" class="hidden flex-1 flex flex-col pb-36">
       <div class="bg-amber-50 px-4 py-2.5 border-b border-amber-100 flex items-center justify-between text-xs">
         <span class="font-semibold text-slate-700">Hi, <span id="displayUserName" class="text-amber-700 font-bold">Guest</span>!</span>
-        <span class="inline-flex items-center gap-1 text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded-full">
-          <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Pure Veg
-        </span>
+        <div class="flex items-center gap-1.5">
+          <button id="custPushBtn" type="button" onclick="window.enableCustomerPushAlerts()" class="text-[10px] font-bold bg-amber-600 text-white px-2.5 py-1 rounded-full shadow-sm">
+            🔔 Enable Alerts
+          </button>
+          <span class="inline-flex items-center gap-1 text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Pure Veg
+          </span>
+        </div>
       </div>
 
       <!-- Menu Search Box -->
@@ -355,9 +360,7 @@
         <button type="button" onclick="window.openOwnerWhatsAppAlert()" class="text-[11px] bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg font-bold flex items-center gap-1">
           <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp Alert
         </button>
-        <button type="button" onclick="window.setCafeLocationHere()" class="text-[11px] bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded-lg font-bold flex items-center gap-1">
-          <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Cafe GPS
-        </button>
+
       </div>
 
       <div class="grid grid-cols-3 gap-1.5 bg-slate-800 p-1 rounded-xl">
@@ -579,9 +582,12 @@
     const MERCHANT_QR_PATH = "./merchant-qr.png";
     const OWNER_SESSION_KEY = "mytea_owner_session_active_v2";
 
+    const FIXED_CAFE_LAT = 28.396675;
+    const FIXED_CAFE_LNG = 77.994230;
+
     let cafeSettings = {
-      cafeLat: 28.6139,
-      cafeLng: 77.2090,
+      cafeLat: FIXED_CAFE_LAT,
+      cafeLng: FIXED_CAFE_LNG,
       baseFee: 15,
       perKmFee: 5,
       freeAboveAmount: 0
@@ -640,21 +646,83 @@
           if (!window.__myteaOneSignalInited) {
             await OneSignal.init({
               appId: ONESIGNAL_APP_ID,
+              serviceWorkerPath: "OneSignalSDKWorker.js",
+              serviceWorkerParam: { scope: "./" },
               allowLocalhostAsOrigin: true
             });
             window.__myteaOneSignalInited = true;
           }
-          if (OneSignal.User && typeof OneSignal.User.addTag === 'function') {
-            if (isOwner) {
-              await OneSignal.User.addTag("role", "owner");
+
+          if (OneSignal.Notifications && OneSignal.Notifications.permission) {
+            if (OneSignal.User?.PushSubscription?.optIn) {
+              await OneSignal.User.PushSubscription.optIn();
             }
-            if (userPhone) {
-              await OneSignal.User.addTag("phone", String(userPhone));
+            const cBtn = document.getElementById('custPushBtn');
+            if (cBtn) {
+              cBtn.innerText = "🔔 Alerts On ✓";
+              cBtn.classList.remove('bg-amber-600');
+              cBtn.classList.add('bg-emerald-600');
+            }
+            const oBtn = document.getElementById('notifPermBtn');
+            if (oBtn) oBtn.innerText = "Alert Sound Active ✓";
+          }
+
+          if (OneSignal.User) {
+            if (userPhone && typeof OneSignal.login === 'function') {
+              try { await OneSignal.login(String(userPhone)); } catch (e) {}
+            }
+            if (typeof OneSignal.User.addTag === 'function') {
+              if (isOwner) {
+                await OneSignal.User.addTag("role", "owner");
+              }
+              if (userPhone) {
+                await OneSignal.User.addTag("phone", String(userPhone));
+              }
             }
           }
         } catch (err) {}
       });
     }
+
+    async function requestFullPushSubscription(isOwner, userPhone = null) {
+      if ("Notification" in window && Notification.permission !== "granted") {
+        try { await Notification.requestPermission(); } catch (e) {}
+      }
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function(OneSignal) {
+        try {
+          if (OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === 'function') {
+            await OneSignal.Notifications.requestPermission();
+          }
+          if (OneSignal.User?.PushSubscription?.optIn) {
+            await OneSignal.User.PushSubscription.optIn();
+          }
+          if (OneSignal.User) {
+            if (userPhone && typeof OneSignal.login === 'function') {
+              try { await OneSignal.login(String(userPhone)); } catch (e) {}
+            }
+            if (typeof OneSignal.User.addTag === 'function') {
+              if (isOwner) await OneSignal.User.addTag("role", "owner");
+              if (userPhone) await OneSignal.User.addTag("phone", String(userPhone));
+            }
+          }
+        } catch (e) {}
+      });
+    }
+
+    window.enableCustomerPushAlerts = async () => {
+      await requestFullPushSubscription(localStorage.getItem(OWNER_SESSION_KEY) === '1', currentUser?.phone || null);
+      const cBtn = document.getElementById('custPushBtn');
+      if (cBtn && "Notification" in window && Notification.permission === "granted") {
+        cBtn.innerText = "🔔 Alerts On ✓";
+        cBtn.classList.remove('bg-amber-600');
+        cBtn.classList.add('bg-emerald-600');
+        playSingleBeep();
+        alert("Notifications chalu ho gayi hain! App band hone par bhi order updates milenge.");
+      } else {
+        alert("Browser/App settings se Notifications allow karein.");
+      }
+    };
 
     async function sendPushNotification(payload) {
       if (!ORDER_PUSH_WEBHOOK_URL) return;
@@ -800,8 +868,8 @@
     onSnapshot(doc(db, "settings", "cafe"), (snap) => {
       if (snap.exists()) {
         const data = snap.data();
-        if (data.cafeLat) cafeSettings.cafeLat = data.cafeLat;
-        if (data.cafeLng) cafeSettings.cafeLng = data.cafeLng;
+        cafeSettings.cafeLat = FIXED_CAFE_LAT;
+        cafeSettings.cafeLng = FIXED_CAFE_LNG;
         if (data.baseFee !== undefined) cafeSettings.baseFee = Number(data.baseFee);
         if (data.perKmFee !== undefined) cafeSettings.perKmFee = Number(data.perKmFee);
         if (data.freeAboveAmount !== undefined) cafeSettings.freeAboveAmount = Number(data.freeAboveAmount);
@@ -886,6 +954,7 @@
         localStorage.setItem('mytea_user', JSON.stringify(currentUser));
         refreshCustomerHiddenIds();
         initOneSignalSafe(localStorage.getItem(OWNER_SESSION_KEY) === '1', phone);
+        requestFullPushSubscription(localStorage.getItem(OWNER_SESSION_KEY) === '1', phone);
         
         try {
           await setDoc(doc(db, "customers", phone), { name, phone, lastLogin: Date.now() }, { merge: true });
@@ -1080,9 +1149,7 @@
         (pos) => {
           userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           gpsDetected = true;
-          const shopLat = Number(cafeSettings?.cafeLat || cafeSettings?.lat || 28.6139);
-          const shopLng = Number(cafeSettings?.cafeLng || cafeSettings?.lng || 77.2090);
-          calculatedKm = calcHaversineKm(shopLat, shopLng, userCoords.lat, userCoords.lng);
+          calculatedKm = calcHaversineKm(FIXED_CAFE_LAT, FIXED_CAFE_LNG, userCoords.lat, userCoords.lng);
           
           document.getElementById('distanceBadge').classList.remove('hidden');
           document.getElementById('calcDistanceKm').innerText = calculatedKm.toFixed(1);
@@ -1210,7 +1277,11 @@
       document.getElementById('addrLandmarkInput').value = data.landmark || '';
       
       userCoords = data.coords || null;
-      calculatedKm = Number(data.km) || 0.5;
+      if (userCoords && userCoords.lat && userCoords.lng) {
+        calculatedKm = calcHaversineKm(FIXED_CAFE_LAT, FIXED_CAFE_LNG, Number(userCoords.lat), Number(userCoords.lng));
+      } else {
+        calculatedKm = Number(data.km) || 0.5;
+      }
       gpsDetected = Boolean(userCoords);
       localStorage.setItem(`golu_last_addr_mode_${phoneKey}`, label);
       highlightAddressModeButtons(label);
@@ -1735,14 +1806,13 @@
 
     window.enablePushAlerts = async () => {
       initOneSignalSafe(true, currentUser?.phone || null);
-      if ("Notification" in window) {
-        const perm = await Notification.requestPermission();
-        if (perm === "granted") {
-          document.getElementById('notifPermBtn').innerText = "Alert Sound Active ✓";
-          playSingleBeep();
-        } else {
-          alert("Browser/App settings se Notifications allow karein.");
-        }
+      await requestFullPushSubscription(true, currentUser?.phone || null);
+      if ("Notification" in window && Notification.permission === "granted") {
+        document.getElementById('notifPermBtn').innerText = "Alert Sound Active ✓";
+        playSingleBeep();
+        alert("Background Push Alerts aur Sound active ho gaye hain!");
+      } else {
+        alert("Browser/App settings se Notifications allow karein.");
       }
     };
 
@@ -2219,17 +2289,7 @@
       }
     };
 
-    window.setCafeLocationHere = () => {
-      navigator.geolocation.getCurrentPosition(async (pos) => {
-        cafeSettings.cafeLat = pos.coords.latitude;
-        cafeSettings.cafeLng = pos.coords.longitude;
-        await setDoc(doc(db, "settings", "cafe"), {
-          cafeLat: cafeSettings.cafeLat,
-          cafeLng: cafeSettings.cafeLng
-        }, { merge: true });
-        alert("Cafe GPS location successfully save ho gayi!");
-      });
-    };
+
 
     safeRenderIcons();
 
