@@ -736,8 +736,8 @@
         
         "Priority": "max",
         "Tags": "bell"
-      },
-      body: payload.message || "Naya update aaya hai!"
+      },        body: (payload.message || "Naya update aaya hai!").replace(/[^\x00-\x7F]/g, "Rs.")
+          
     }).catch(() => {});
         }
       
