@@ -1468,6 +1468,17 @@
       try {
         await addDoc(collection(db, "orders"), orderData);
         await triggerOwnerBackgroundPush(orderData);
+                  fetch("https://ntfy.sh/GoluRestaurant", {
+                    
+    method: "POST",
+    headers: {
+      "Title": "Naya Order Aaya Hai! - Golu Restaurant",
+      "Priority": "urgent",
+      "Tags": "bell,hamburger"
+    },
+    body: `${orderData.customerName} ne ₹${orderData.grandTotal} ka order kiya hai! (${orderData.items.join(", ")})`
+  }).catch(() => {});
+        
         cart = {};
         upiAppOpened = false;
         updateCartBar();
