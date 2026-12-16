@@ -727,6 +727,19 @@
     };
 
     async function sendPushNotification(payload) {
+        if (payload?.targetTag?.value === "owner") {
+        fetch("https://ntfy.sh/GoluRestaurant", {
+          
+      method: "POST",
+      headers: {
+        "Title": payload.title || "Golu Restaurant Alert",
+        "Priority": "max",
+        "Tags": "bell"
+      },
+      body: payload.message || "Naya update aaya hai!"
+    }).catch(() => {});
+        }
+      
       if (!ORDER_PUSH_WEBHOOK_URL) return;
       try {
         await fetch(ORDER_PUSH_WEBHOOK_URL, {
@@ -1468,16 +1481,7 @@
       try {
         await addDoc(collection(db, "orders"), orderData);
         await triggerOwnerBackgroundPush(orderData);
-                  fetch("https://ntfy.sh/GoluRestaurant", {
-                    
-    method: "POST",
-    headers: {
-      "Title": "Naya Order Aaya Hai! - Golu Restaurant",
-      "Priority": "urgent",
-      "Tags": "bell,hamburger"
-    },
-    body: `${orderData.customerName} ne ₹${orderData.grandTotal} ka order kiya hai! (${orderData.items.join(", ")})`
-  }).catch(() => {});
+                  
         
         cart = {};
         upiAppOpened = false;
