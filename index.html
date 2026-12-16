@@ -1875,6 +1875,9 @@
       const adminScreen = document.getElementById('screen-admin');
       if (!adminScreen || adminScreen.classList.contains('hidden')) return;
       if (!order || !order.id || alertedPendingOrderIds.has(order.id)) return;
+        const createdMs = order.createdAt?.toMillis ? order.createdAt.toMillis() : Number(order.createdAt || 0);
+  if (createdMs > 0 && (Date.now() - createdMs) > 20000) return;
+      
         const storageKey = 'mytea_alerted_orders_v1';
   let savedIds = [];
   try { savedIds = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch (e) {}
