@@ -646,8 +646,10 @@
           if (!window.__myteaOneSignalInited) {
             await OneSignal.init({
               appId: ONESIGNAL_APP_ID,
-              serviceWorkerPath: "OneSignalSDKWorker.js",
-              serviceWorkerParam: { scope: "./" },
+                      serviceWorkerPath: "My-Tea-App/OneSignalSDKWorker.js",
+              
+                      serviceWorkerParam: { scope: "/My-Tea-App/" },
+              
               allowLocalhostAsOrigin: true
             });
             window.__myteaOneSignalInited = true;
