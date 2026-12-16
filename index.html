@@ -1875,6 +1875,17 @@
       const adminScreen = document.getElementById('screen-admin');
       if (!adminScreen || adminScreen.classList.contains('hidden')) return;
       if (!order || !order.id || alertedPendingOrderIds.has(order.id)) return;
+        const storageKey = 'mytea_alerted_orders_v1';
+  let savedIds = [];
+  try { savedIds = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch (e) {}
+  if (savedIds.includes(order.id)) {
+    alertedPendingOrderIds.add(order.id);
+    return;
+  }
+  savedIds.push(order.id);
+  if (savedIds.length > 100) savedIds = savedIds.slice(-100);
+  try { localStorage.setItem(storageKey, JSON.stringify(savedIds)); } catch (e) {}
+      
 
       alertedPendingOrderIds.add(order.id);
       const orderSummary = `${order.customerName} (₹${order.grandTotal}) - ${order.items.join(', ')}`;
