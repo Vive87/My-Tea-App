@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Golu Restaurant — Owner Control Panel</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0f172a; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="text-white antialiased">
+
+  <div id="app" class="max-w-md mx-auto min-h-screen bg-slate-900 shadow-2xl flex flex-col relative overflow-x-hidden">
+    <!-- Top Header -->
+    <header class="bg-amber-600 text-white px-4 py-3.5 flex items-center justify-between sticky top-0 z-40 shadow-md">
+      <div class="flex items-center gap-2">
+        <div class="bg-white text-amber-600 p-1.5 rounded-xl font-extrabold shadow-sm">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg leading-tight tracking-tight">Golu Restaurant</h1>
+          <p class="text-[11px] text-amber-100 font-medium">Owner Control Panel</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="headerLockBtn" type="button" onclick="window.lockOwnerSession()" class="hidden text-xs bg-slate-900/90 hover:bg-slate-900 text-amber-300 px-2.5 py-1.5 rounded-lg font-semibold flex items-center gap-1 shadow">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i> Lock
+        </button>
+      </div>
+    </header>
+
+    <!-- Live In-App Notification Toast Banner -->
+    <div id="liveToastBanner" class="hidden fixed top-16 left-0 right-0 max-w-md mx-auto z-50 px-4">
+      <div class="bg-slate-950 text-white border border-amber-400 rounded-2xl p-3.5 shadow-2xl flex items-start justify-between gap-3">
+        <div>
+          <p id="liveToastTitle" class="text-xs font-extrabold text-amber-400">Order Update</p>
+          <p id="liveToastBody" class="text-xs text-slate-200 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="document.getElementById('liveToastBanner').classList.add('hidden')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+    </div>
+
+    <!-- OWNER LOGIN LOCK SCREEN -->
+    <section id="screen-owner-lock" class="flex-1 flex flex-col justify-center p-6">
+      <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 space-y-4 text-center shadow-2xl">
+        <div class="w-14 h-14 bg-amber-500/20 text-amber-400 rounded-2xl flex items-center justify-center mx-auto border border-amber-500/30">
+          <i data-lucide="lock" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <h2 class="font-extrabold text-xl text-white">Owner Exclusive Access</h2>
+          <p class="text-xs text-slate-400 mt-1">Ek baar unlock karne par session save rahega</p>
+        </div>
+        <input id="adminPasswordInput" type="password" placeholder="Enter Owner Password" onkeydown="if(event.key==='Enter') window.verifyAdminLogin()" class="w-full bg-slate-900 border-2 border-slate-700 text-white rounded-xl py-3 px-3 text-center text-sm font-bold focus:outline-none focus:border-amber-500" />
+        <button type="button" onclick="window.verifyAdminLogin()" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-extrabold shadow-lg">
+          Unlock Owner Panel
+        </button>
+      </div>
+    </section>
+
+    <!-- OWNER ADMIN DASHBOARD -->
+    <section id="screen-admin" class="hidden flex-1 flex flex-col p-4 bg-slate-900 text-white space-y-4 pb-24">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-amber-400 flex items-center gap-2">
+            <i data-lucide="shield-alert" class="w-5 h-5"></i> Owner Control Panel
+          </h2>
+          <p class="text-[11px] text-emerald-400 font-semibold">Session Active • Auto-Login Enabled</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="window.lockOwnerSession()" class="text-[11px] bg-red-600/20 text-red-300 border border-red-500/40 px-2.5 py-1.5 rounded-lg font-bold">Lock</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="window.enablePushAlerts()" id="notifPermBtn" type="button" class="text-[11px] bg-amber-600 hover:bg-amber-700 px-3 py-1.5 rounded-lg font-bold flex items-center gap-1">
+          <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> Enable Alert Sound
+        </button>
+        <button type="button" onclick="window.openOwnerWhatsAppAlert()" class="text-[11px] bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg font-bold flex items-center gap-1">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp Alert
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-800 p-1 rounded-xl">
+        <button id="tabOrdersBtn" type="button" onclick="window.switchAdminTab('orders')" class="py-2 rounded-lg text-[11px] font-extrabold bg-amber-500 text-slate-950">
+          Live Orders
+        </button>
+        <button id="tabMenuBtn" type="button" onclick="window.switchAdminTab('menu')" class="py-2 rounded-lg text-[11px] font-extrabold text-slate-300">
+          Menu & Fee
+        </button>
+        <button id="tabRecordsBtn" type="button" onclick="window.switchAdminTab('records')" class="py-2 rounded-lg text-[11px] font-extrabold text-slate-300">
+          Records / Reset
+        </button>
+      </div>
+
+      <!-- TAB 1: INCOMING ORDERS -->
+      <div id="adminTabOrders" class="space-y-2">
+        <div id="adminOrdersList" class="space-y-3">
+          <p class="text-xs text-slate-500 text-center py-6">Waiting for orders...</p>
+        </div>
+      </div>
+
+      <!-- TAB 2: CUSTOM DELIVERY FEE + MENU + CHANGE OWNER PASSWORD -->
+      <div id="adminTabMenu" class="hidden space-y-4">
+        <div class="bg-slate-800 p-3.5 rounded-2xl border border-amber-500/40 space-y-2.5">
+          <p class="text-xs font-extrabold text-amber-400 uppercase">Custom Delivery Charge Rule (Owner Control)</p>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Base Fee (₹)</label>
+              <input id="cfgBaseFee" type="number" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-bold" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Per KM (₹)</label>
+              <input id="cfgPerKm" type="number" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-bold" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Free Above ₹</label>
+              <input id="cfgFreeAbove" type="number" placeholder="0 = Off" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-bold" />
+            </div>
+          </div>
+          <button type="button" onclick="window.saveDeliveryConfig()" class="w-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold py-2 rounded-xl">
+            Save Delivery Charge Rule
+          </button>
+        </div>
+
+        <div class="bg-slate-800 p-3.5 rounded-2xl border border-sky-500/40 space-y-2.5">
+          <p class="text-xs font-extrabold text-sky-400 uppercase">Change Owner Password</p>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="currPassInput" type="password" placeholder="Current Password" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            <input id="newPassInput" type="password" placeholder="New Password (4+ chars)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <button type="button" onclick="window.changeOwnerPassword()" class="w-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold py-2 rounded-xl">
+            Update Owner Password
+          </button>
+        </div>
+
+        <div class="bg-slate-800 p-3.5 rounded-2xl border border-slate-700 space-y-2.5">
+          <p class="text-xs font-extrabold text-amber-400 uppercase">+ Add New Menu Item</p>
+          <input id="newItemName" type="text" placeholder="Item Name (e.g. Cold Coffee)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <input id="newItemDesc" type="text" placeholder="Short Description" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <div class="grid grid-cols-3 gap-2">
+            <input id="newItemPrice" type="number" placeholder="Price ₹" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            <input id="newItemOffer" type="number" placeholder="Offer ₹ (Opt)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            <input id="newItemTag" type="text" placeholder="Tag (Special)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <button type="button" onclick="window.addNewMenuItem()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2.5 rounded-xl">
+            Save & Publish Item
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-xs font-bold uppercase text-slate-400">Current Menu (Stock & Price Control)</p>
+          <div id="adminMenuList" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ALL-TIME & DAILY ORDER RECORDS + CLEAR HISTORY (DATE-WISE + ALL) -->
+      <div id="adminTabRecords" class="hidden space-y-4">
+        <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <p class="text-xs font-extrabold text-amber-400 uppercase">Cleared Sale Record (Dual OK Only)</p>
+            <button type="button" onclick="window.resetOrderHistoryForFreshStart()" class="text-[10px] bg-red-600 hover:bg-red-700 text-white font-extrabold px-2.5 py-1 rounded-lg">
+              Clear All Until Now
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-400">Sirf Owner Panel ki screen clear hogi; Customer ke phone mein unka order record safe rahega.</p>
+
+          <!-- Date-wise Clear History Box -->
+          <div class="bg-slate-900/90 border border-amber-500/30 rounded-xl p-3 space-y-2">
+            <p class="text-[10px] font-extrabold text-amber-300 uppercase">Clear Specific Date History (Alag Din Ki History)</p>
+            <div class="flex items-center gap-2">
+              <input id="clearHistoryDateInput" type="date" class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-bold" />
+              <button type="button" onclick="window.clearOwnerHistoryByDate()" class="bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-lg shrink-0">
+                Clear Date
+              </button>
+            </div>
+            <div id="clearedDatesList" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-slate-900 p-3 rounded-xl">
+              <p class="text-[10px] text-slate-400 uppercase font-bold">Cleared Orders</p>
+              <p id="recAllTimeOrders" class="text-xl font-extrabold text-white mt-0.5">0</p>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-xl">
+              <p class="text-[10px] text-slate-400 uppercase font-bold">Cleared Revenue</p>
+              <p class="text-xl font-extrabold text-emerald-400 mt-0.5">₹<span id="recAllTimeRevenue">0</span></p>
+            </div>
+          </div>
+          <div class="flex justify-between text-[11px] text-slate-300 bg-slate-900/60 px-3 py-2 rounded-xl">
+            <span>Cancelled / Unpaid: <strong id="recRefundCount" class="text-amber-300">0</strong></span>
+            <span>Doorstep Refused: <strong id="recRefusedCount" class="text-red-300">0</strong></span>
+          </div>
+        </div>
+
+        <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-extrabold text-sky-400 uppercase">Daily Cleared Report</p>
+            <input id="recordDateFilter" type="date" onchange="window.renderSalesRecords()" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-slate-900 p-3 rounded-xl">
+              <p class="text-[10px] text-slate-400 uppercase font-bold">Day Cleared Orders</p>
+              <p id="recDayOrders" class="text-lg font-extrabold text-white mt-0.5">0</p>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-xl">
+              <p class="text-[10px] text-slate-400 uppercase font-bold">Day Cleared Sale</p>
+              <p class="text-lg font-extrabold text-amber-400 mt-0.5">₹<span id="recDayRevenue">0</span></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-xs font-bold uppercase text-slate-400">Order Log (Owner View)</p>
+          <div id="adminRecordsLog" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Creator Attribution Footer -->
+    <footer class="mt-auto border-t border-slate-800 bg-slate-950 px-4 py-3 text-center text-[11px] text-slate-400">
+      <p class="font-bold text-slate-200">Made by Vivek</p>
+      <p class="text-[10px] text-slate-500">vk2123783@gmail.com</p>
+    </footer>
+  </div>
+
+  <!-- Firebase & Owner App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, query, orderBy, doc, setDoc, deleteDoc, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCwiQ0EJ0ZQkfs8n5LZy9ItnQBdbbQ7rKQ",
+      authDomain: "my-tea-70f6d.firebaseapp.com",
+      projectId: "my-tea-70f6d",
+      storageBucket: "my-tea-70f6d.firebasestorage.app",
+      messagingSenderId: "462485805964",
+      appId: "1:462485805964:web:c24e4d987bfa69edd454a9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const ONESIGNAL_APP_ID = "b5d315e6-1350-4913-9411-4a8eef8de062";
+    const ORDER_PUSH_WEBHOOK_URL = "https://golu-order-push.vk2123783.workers.dev/";
+
+    const DEFAULT_ITEMS = [
+      { id: 'tea', name: 'Special Tea', desc: 'Kadak adrak & elaichi wali special kulhad chai', price: 20, offerPrice: null, tag: 'Bestseller', available: true },
+      { id: 'b_small', name: 'Small Cheese Burger', desc: 'Crispy aloo tikki with melted cheese slice', price: 30, offerPrice: null, tag: 'Pocket Friendly', available: true },
+      { id: 'b_med', name: 'Medium Paneer Cheese Burger', desc: 'Spiced paneer patty with double cheese', price: 60, offerPrice: null, tag: 'Popular', available: true },
+      { id: 'b_big', name: 'Big Paneer Cheese Burger', desc: 'Jumbo double patty paneer & loaded cheese', price: 80, offerPrice: null, tag: 'Chef Special', available: true },
+      { id: 'p_small', name: 'Cheese Pizza (Small)', desc: '7-inch fresh crust loaded with mozzarella', price: 70, offerPrice: null, tag: 'Veg', available: true },
+      { id: 'p_med', name: 'Medium Cheese Pizza', desc: '10-inch extra cheese burst delight', price: 100, offerPrice: null, tag: 'Value', available: true },
+      { id: 'p_big', name: 'Big Cheese Pizza', desc: '12-inch family size loaded cheese pizza', price: 160, offerPrice: null, tag: 'Party Size', available: true }
+    ];
+
+    let menuItems = [];
+    let rawOrdersAll = [];
+    let visibleOrdersCache = [];
+    let customerDataMap = {};
+    let lastKnownCustomerOrderStates = {};
+    let firstSnapshotLoaded = false;
+
+    const DEFAULT_OWNER_PASS = "Golu@715";
+    let activeOwnerPassword = localStorage.getItem('mytea_owner_pass_cache') || DEFAULT_OWNER_PASS;
+    let ownerHistoryResetAt = Number(localStorage.getItem('mytea_owner_history_reset_at') || 0);
+    let ownerClearedDates = JSON.parse(localStorage.getItem('mytea_owner_cleared_dates') || '[]');
+
+    const OWNER_NAME = "Manoj Kumar";
+    const OWNER_PHONE = "9536196469";
+    const OWNER_WA_PHONE = "919536196469";
+    const OWNER_SESSION_KEY = "mytea_owner_session_active_v2";
+
+    let cafeSettings = {
+      baseFee: 15,
+      perKmFee: 5,
+      freeAboveAmount: 0
+    };
+
+    let ringInterval = null;
+    let toastTimer = null;
+    let alertedPendingOrderIds = new Set();
+    let seenStatusAlertKeys = new Set();
+
+    function getLocalDateISO(d = new Date()) {
+      const off = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - off * 60000);
+      return local.toISOString().split('T')[0];
+    }
+
+    function getOrderDateKey(o) {
+      if (o.dateKey) return o.dateKey;
+      if (o.createdAt) return getLocalDateISO(new Date(Number(o.createdAt)));
+      return '';
+    }
+
+    const dateInputEl = document.getElementById('recordDateFilter');
+    if (dateInputEl) dateInputEl.value = getLocalDateISO();
+    const clearDateInputEl = document.getElementById('clearHistoryDateInput');
+    if (clearDateInputEl) clearDateInputEl.value = getLocalDateISO();
+
+    function showLiveToast(title, body) {
+      const banner = document.getElementById('liveToastBanner');
+      const tEl = document.getElementById('liveToastTitle');
+      const bEl = document.getElementById('liveToastBody');
+      if (!banner || !tEl || !bEl) return;
+      tEl.innerText = title;
+      bEl.innerText = body;
+      banner.classList.remove('hidden');
+      playSingleBeep();
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification(title, { body }); } catch (e) {}
+      }
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 6500);
+    }
+
+    function safeRenderIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {}
+    }
+
+    function initOneSignalSafe() {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function(OneSignal) {
+        try {
+          if (!window.__myteaOneSignalInited) {
+            await OneSignal.init({
+              appId: ONESIGNAL_APP_ID,
+              serviceWorkerPath: "My-Tea-App/OneSignalSDKWorker.js",
+              serviceWorkerParam: { scope: "/My-Tea-App/" },
+              allowLocalhostAsOrigin: true
+            });
+            window.__myteaOneSignalInited = true;
+          }
+
+          if (OneSignal.Notifications && OneSignal.Notifications.permission) {
+            if (OneSignal.User?.PushSubscription?.optIn) {
+              await OneSignal.User.PushSubscription.optIn();
+            }
+            const oBtn = document.getElementById('notifPermBtn');
+            if (oBtn) oBtn.innerText = "Alert Sound Active ✓";
+          }
+
+          if (OneSignal.User && typeof One
