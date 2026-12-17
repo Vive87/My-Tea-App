@@ -726,21 +726,22 @@
       }
     };
 
-    async function sendPushNotification(payload) {
-        if (payload?.targetTag?.value === "owner") {
-        fetch("https://ntfy.sh/GoluRestaurant", {
-          
-      method: "POST",
-      headers: {
-                "Title": "Golu Restaurant - Order Alert!",
-        
-        "Priority": "max",
-        "Tags": "bell"
-      },        body: (payload.message || "Naya update aaya hai!").replace(/[^\x00-\x7F]/g, "Rs.")
-          
-    }).catch(() => {});
-        }
-      
+        async function sendPushNotification(payload) {
+      if (payload?.targetTag?.value === "owner") {
+        try {
+          await fetch("https://ntfy.sh/GoluRestaurant", {
+            method: "POST",
+            headers: {
+              "Title": "Golu Restaurant - Order Alert!",
+              "Priority": "max",
+              "Tags": "bell"
+            },
+            body: (payload.message || "Naya update aaya hai!").replace(/[^\x00-\x7F]/g, "Rs."),
+            keepalive: true
+          });
+        } catch (e) {}
+      }
+
       if (!ORDER_PUSH_WEBHOOK_URL) return;
       try {
         await fetch(ORDER_PUSH_WEBHOOK_URL, {
@@ -749,10 +750,12 @@
           body: JSON.stringify({
             appId: ONESIGNAL_APP_ID,
             ...payload
-          })
+          }),
+          keepalive: true
         });
       } catch (e) {}
-    }
+        }
+    
 
     async function triggerOwnerBackgroundPush(orderData) {
       await sendPushNotification({
