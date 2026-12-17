@@ -9,7 +9,6 @@
   
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0f172a; }
@@ -59,9 +58,10 @@
           <p class="text-xs text-slate-400 mt-1">Ek baar unlock karne par session save rahega</p>
         </div>
         <input id="adminPasswordInput" type="password" placeholder="Enter Owner Password" onkeydown="if(event.key==='Enter') window.verifyAdminLogin()" class="w-full bg-slate-900 border-2 border-slate-700 text-white rounded-xl py-3 px-3 text-center text-sm font-bold focus:outline-none focus:border-amber-500" />
-        <button type="button" onclick="window.verifyAdminLogin()" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-extrabold shadow-lg">
+        <button type="button" onclick="window.verifyAdminLogin()" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-extrabold shadow-lg active:scale-95 transition">
           Unlock Owner Panel
         </button>
+        <p id="loginErrorMsg" class="hidden text-xs text-red-400 font-bold"></p>
       </div>
     </section>
 
@@ -161,7 +161,7 @@
         </div>
       </div>
 
-      <!-- TAB 3: ALL-TIME & DAILY ORDER RECORDS + CLEAR HISTORY (DATE-WISE + ALL) -->
+      <!-- TAB 3: ALL-TIME & DAILY ORDER RECORDS + CLEAR HISTORY -->
       <div id="adminTabRecords" class="hidden space-y-4">
         <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -231,7 +231,127 @@
     </footer>
   </div>
 
-  <!-- Firebase & Owner App Logic -->
+  <!-- 1) Fallback Login & UI Functions (Always work even if module/CDN is slow) -->
+  <script>
+    (function() {
+      const DEFAULT_OWNER_PASS = "Golu@715";
+      const OWNER_SESSION_KEY = "mytea_owner_session_active_v2";
+
+      function getSavedPass() {
+        try {
+          return localStorage.getItem('mytea_owner_pass_cache') || DEFAULT_OWNER_PASS;
+        } catch (e) {
+          return DEFAULT_OWNER_PASS;
+        }
+      }
+
+      window.safeRenderIcons = function() {
+        try {
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+        } catch (e) {}
+      };
+
+      window.showOwnerDashboardUI = function() {
+        document.getElementById('screen-owner-lock')?.classList.add('hidden');
+        document.getElementById('screen-admin')?.classList.remove('hidden');
+        document.getElementById('headerLockBtn')?.classList.remove('hidden');
+        document.getElementById('loginErrorMsg')?.classList.add('hidden');
+        window.safeRenderIcons();
+        if (typeof window.__onDashboardOpened === 'function') {
+          window.__onDashboardOpened();
+        }
+      };
+
+      window.showOwnerLockUI = function() {
+        document.getElementById('screen-admin')?.classList.add('hidden');
+        document.getElementById('headerLockBtn')?.classList.add('hidden');
+        document.getElementById('screen-owner-lock')?.classList.remove('hidden');
+        window.safeRenderIcons();
+      };
+
+      window.verifyAdminLogin = function() {
+        const inp = document.getElementById('adminPasswordInput');
+        const err = document.getElementById('loginErrorMsg');
+        const pass = (inp?.value || '').trim();
+        const activePass = getSavedPass();
+
+        if (pass === activePass || pass === DEFAULT_OWNER_PASS) {
+          try { localStorage.setItem(OWNER_SESSION_KEY, '1'); } catch (e) {}
+          if (inp) inp.value = '';
+          window.showOwnerDashboardUI();
+        } else {
+          if (err) {
+            err.innerText = "Access Denied! Sahi owner password dalein.";
+            err.classList.remove('hidden');
+          } else {
+            alert("Access Denied! Sahi owner password dalein.");
+          }
+        }
+      };
+
+      window.lockOwnerSession = function() {
+        try { localStorage.removeItem(OWNER_SESSION_KEY); } catch (e) {}
+        if (typeof window.stopAlertRingtone === 'function') window.stopAlertRingtone();
+        window.showOwnerLockUI();
+      };
+
+      window.switchAdminTab = function(tab) {
+        document.getElementById('adminTabOrders')?.classList.toggle('hidden', tab !== 'orders');
+        document.getElementById('adminTabMenu')?.classList.toggle('hidden', tab !== 'menu');
+        document.getElementById('adminTabRecords')?.classList.toggle('hidden', tab !== 'records');
+
+        const activeCls = "py-2 rounded-lg text-[11px] font-extrabold bg-amber-500 text-slate-950";
+        const idleCls = "py-2 rounded-lg text-[11px] font-extrabold text-slate-300";
+
+        const b1 = document.getElementById('tabOrdersBtn');
+        const b2 = document.getElementById('tabMenuBtn');
+        const b3 = document.getElementById('tabRecordsBtn');
+        if (b1) b1.className = tab === 'orders' ? activeCls : idleCls;
+        if (b2) b2.className = tab === 'menu' ? activeCls : idleCls;
+        if (b3) b3.className = tab === 'records' ? activeCls : idleCls;
+
+        if (tab === 'records' && typeof window.renderSalesRecords === 'function') {
+          window.renderSalesRecords();
+        }
+      };
+
+      // Boot UI immediately on load
+      function bootUI() {
+        window.safeRenderIcons();
+        try {
+          if (localStorage.getItem(OWNER_SESSION_KEY) === '1') {
+            window.showOwnerDashboardUI();
+          } else {
+            window.showOwnerLockUI();
+          }
+        } catch (e) {
+          window.showOwnerLockUI();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootUI, { once: true });
+      } else {
+        bootUI();
+      }
+    })();
+  </script>
+
+  <!-- 2) Safe OneSignal Loader (Only loads on HTTP/HTTPS, never breaks local preview) -->
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    if (location.protocol === 'https:' || location.protocol === 'http:') {
+      const osScript = document.createElement('script');
+      osScript.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
+      osScript.defer = true;
+      osScript.onerror = function() { console.warn('OneSignal skipped'); };
+      document.head.appendChild(osScript);
+    }
+  </script>
+
+  <!-- 3) Firebase & Owner App Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, collection, onSnapshot, query, orderBy, doc, setDoc, deleteDoc, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -271,7 +391,8 @@
     const DEFAULT_OWNER_PASS = "Golu@715";
     let activeOwnerPassword = localStorage.getItem('mytea_owner_pass_cache') || DEFAULT_OWNER_PASS;
     let ownerHistoryResetAt = Number(localStorage.getItem('mytea_owner_history_reset_at') || 0);
-    let ownerClearedDates = JSON.parse(localStorage.getItem('mytea_owner_cleared_dates') || '[]');
+    let ownerClearedDates = [];
+    try { ownerClearedDates = JSON.parse(localStorage.getItem('mytea_owner_cleared_dates') || '[]'); } catch (e) {}
 
     const OWNER_NAME = "Manoj Kumar";
     const OWNER_PHONE = "9536196469";
@@ -322,15 +443,8 @@
       toastTimer = setTimeout(() => banner.classList.add('hidden'), 6500);
     }
 
-    function safeRenderIcons() {
-      try {
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.lucide.createIcons();
-        }
-      } catch (e) {}
-    }
-
     function initOneSignalSafe() {
+      if (location.protocol !== 'https:' && location.protocol !== 'http:') return;
       window.OneSignalDeferred = window.OneSignalDeferred || [];
       window.OneSignalDeferred.push(async function(OneSignal) {
         try {
@@ -352,4 +466,757 @@
             if (oBtn) oBtn.innerText = "Alert Sound Active ✓";
           }
 
-          if (OneSignal.User && typeof One
+          if (OneSignal.User && typeof OneSignal.User.addTag === 'function') {
+            await OneSignal.User.addTag("role", "owner");
+          }
+        } catch (err) {}
+      });
+    }
+
+    async function requestFullPushSubscription() {
+      if ("Notification" in window && Notification.permission !== "granted") {
+        try { await Notification.requestPermission(); } catch (e) {}
+      }
+      if (location.protocol !== 'https:' && location.protocol !== 'http:') return;
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function(OneSignal) {
+        try {
+          if (OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === 'function') {
+            await OneSignal.Notifications.requestPermission();
+          }
+          if (OneSignal.User?.PushSubscription?.optIn) {
+            await OneSignal.User.PushSubscription.optIn();
+          }
+          if (OneSignal.User && typeof OneSignal.User.addTag === 'function') {
+            await OneSignal.User.addTag("role", "owner");
+          }
+        } catch (e) {}
+      });
+    }
+
+    async function sendPushNotification(payload) {
+      if (!ORDER_PUSH_WEBHOOK_URL) return;
+      try {
+        await fetch(ORDER_PUSH_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            appId: ONESIGNAL_APP_ID,
+            ...payload
+          })
+        });
+      } catch (e) {}
+    }
+
+    function sortMenuSpecialTeaFirst(items) {
+      return [...items].sort((a, b) => {
+        const aIsTea = a.id === 'tea' || (a.name || '').trim().toLowerCase() === 'special tea';
+        const bIsTea = b.id === 'tea' || (b.name || '').trim().toLowerCase() === 'special tea';
+        if (aIsTea && !bIsTea) return -1;
+        if (!aIsTea && bIsTea) return 1;
+        return 0;
+      });
+    }
+
+    async function initMenuSync() {
+      try {
+        const snap = await getDocs(collection(db, "menu"));
+        if (snap.empty) {
+          for (const item of DEFAULT_ITEMS) {
+            await setDoc(doc(db, "menu", item.id), item);
+          }
+        }
+        onSnapshot(collection(db, "menu"), (snapshot) => {
+          const raw = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          menuItems = sortMenuSpecialTeaFirst(raw);
+          renderAdminMenu();
+        });
+      } catch (e) {}
+    }
+    initMenuSync();
+
+    onSnapshot(collection(db, "customers"), (snapshot) => {
+      const map = {};
+      snapshot.docs.forEach(d => { map[d.id] = d.data(); });
+      customerDataMap = map;
+      if (!document.getElementById('screen-admin').classList.contains('hidden')) {
+        renderAdminOrdersAndAlerts();
+      }
+    });
+
+    function applyHistoryCutoff() {
+      visibleOrdersCache = rawOrdersAll.filter(o => {
+        const ts = Number(o.createdAt) || 0;
+        if (ts <= ownerHistoryResetAt) return false;
+        const dKey = getOrderDateKey(o);
+        if (dKey && ownerClearedDates.includes(dKey)) return false;
+        return true;
+      });
+      if (!document.getElementById('screen-admin').classList.contains('hidden')) {
+        renderAdminOrdersAndAlerts();
+      }
+    }
+
+    function checkLiveOrderAlerts(orders) {
+      if (!firstSnapshotLoaded) {
+        orders.forEach(o => {
+          lastKnownCustomerOrderStates[o.id] = `${o.status}|${o.etaUpdatedAt || 0}|${o.customerReceivedOk ? 1 : 0}`;
+        });
+        firstSnapshotLoaded = true;
+        return;
+      }
+
+      const isAdminScreen = !document.getElementById('screen-admin').classList.contains('hidden');
+      if (!isAdminScreen) return;
+
+      orders.forEach(o => {
+        const sig = `${o.status}|${o.etaUpdatedAt || 0}|${o.customerReceivedOk ? 1 : 0}`;
+        const prev = lastKnownCustomerOrderStates[o.id];
+        if (prev && prev !== sig) {
+          const alertKey = `${o.id}__${o.status}__${o.etaUpdatedAt || 0}__${o.customerReceivedOk ? 1 : 0}`;
+          if (!seenStatusAlertKeys.has(alertKey)) {
+            if ((o.status || '').includes('Cancelled by Customer')) {
+              seenStatusAlertKeys.add(alertKey);
+              showLiveToast("❌ Order Cancelled by Customer", `${o.customerName} (${o.customerPhone}) ne order cancel kar diya!`);
+            } else if (o.customerReceivedOk) {
+              seenStatusAlertKeys.add(alertKey);
+              showLiveToast("👍 Customer Received OK", `${o.customerName} ne order par Received OK kar diya!`);
+            }
+          }
+        }
+        lastKnownCustomerOrderStates[o.id] = sig;
+      });
+    }
+
+    onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snapshot) => {
+      rawOrdersAll = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      checkLiveOrderAlerts(rawOrdersAll);
+      applyHistoryCutoff();
+    });
+
+    onSnapshot(doc(db, "settings", "cafe"), (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        if (data.baseFee !== undefined) cafeSettings.baseFee = Number(data.baseFee);
+        if (data.perKmFee !== undefined) cafeSettings.perKmFee = Number(data.perKmFee);
+        if (data.freeAboveAmount !== undefined) cafeSettings.freeAboveAmount = Number(data.freeAboveAmount);
+        if (data.ownerPassword) {
+          activeOwnerPassword = String(data.ownerPassword);
+          localStorage.setItem('mytea_owner_pass_cache', activeOwnerPassword);
+        }
+        syncConfigInputs();
+      }
+    });
+
+    function syncConfigInputs() {
+      const b = document.getElementById('cfgBaseFee');
+      const k = document.getElementById('cfgPerKm');
+      const f = document.getElementById('cfgFreeAbove');
+      if (b) b.value = cafeSettings.baseFee;
+      if (k) k.value = cafeSettings.perKmFee;
+      if (f) f.value = cafeSettings.freeAboveAmount || '';
+    }
+    syncConfigInputs();
+
+    window.__onDashboardOpened = function() {
+      initOneSignalSafe();
+      syncConfigInputs();
+      renderAdminOrdersAndAlerts();
+      if (typeof window.safeRenderIcons === 'function') window.safeRenderIcons();
+    };
+
+    window.changeOwnerPassword = async () => {
+      const currP = document.getElementById('currPassInput').value.trim();
+      const newP = document.getElementById('newPassInput').value.trim();
+
+      if (currP !== activeOwnerPassword && currP !== DEFAULT_OWNER_PASS) {
+        alert("Current password galat hai!");
+        return;
+      }
+      if (newP.length < 4) {
+        alert("Naya password kam se kam 4 characters ka rakhein!");
+        return;
+      }
+
+      activeOwnerPassword = newP;
+      localStorage.setItem('mytea_owner_pass_cache', newP);
+      localStorage.setItem(OWNER_SESSION_KEY, '1');
+      await setDoc(doc(db, "settings", "cafe"), { ownerPassword: newP }, { merge: true });
+
+      document.getElementById('currPassInput').value = '';
+      document.getElementById('newPassInput').value = '';
+      alert("Owner password successfully update ho gaya!");
+    };
+
+    function hasCodRefusalStrike(phone) {
+      if (!phone) return false;
+      const custRecord = customerDataMap[phone];
+      if (custRecord && custRecord.codUnblockedAt) {
+        const lastRefusal = rawOrdersAll
+          .filter(o => o.customerPhone === phone && (o.status || '').includes('Refused'))
+          .reduce((maxT, o) => Math.max(maxT, Number(o.refusedAt || o.createdAt || 0)), 0);
+        if (Number(custRecord.codUnblockedAt) >= lastRefusal) {
+          return false;
+        }
+      }
+      if (custRecord && custRecord.codBlocked === true) return true;
+      return rawOrdersAll.some(o => o.customerPhone === phone && (o.status || '').includes('Refused'));
+    }
+
+    function isOrderClearedDualOk(o) {
+      return Boolean(o.ownerReceivedOk) && Boolean(o.customerReceivedOk);
+    }
+
+    function formatOrderEtaText(o) {
+      if (!o.estimatedDeliveryAt) return "";
+      const etaMs = Number(o.estimatedDeliveryAt);
+      const clock = new Date(etaMs).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      const leftMins = Math.max(0, Math.ceil((etaMs - Date.now()) / 60000));
+      const delayPart = o.etaDelayNote ? ` • ⚠️ ${o.etaDelayNote}` : "";
+      return `🕒 Est. Delivery: ${clock} (~${leftMins} min)${delayPart}`;
+    }
+
+    window.clearOwnerHistoryByDate = () => {
+      const inp = document.getElementById('clearHistoryDateInput');
+      const targetDate = inp?.value;
+      if (!targetDate) {
+        alert("Kripya pehle ek date chunein!");
+        return;
+      }
+      if (!confirm(`Kya aap sirf ${targetDate} ki order history Owner Panel se clear karna chahte hain? Baaki dinon ka data safe rahega.`)) return;
+      if (!ownerClearedDates.includes(targetDate)) {
+        ownerClearedDates.push(targetDate);
+        localStorage.setItem('mytea_owner_cleared_dates', JSON.stringify(ownerClearedDates));
+      }
+      applyHistoryCutoff();
+      alert(`${targetDate} ki history Owner Panel se clear ho gayi!`);
+    };
+
+    window.restoreOwnerClearedDate = (dateStr) => {
+      ownerClearedDates = ownerClearedDates.filter(d => d !== dateStr);
+      localStorage.setItem('mytea_owner_cleared_dates', JSON.stringify(ownerClearedDates));
+      applyHistoryCutoff();
+    };
+
+    function renderClearedDatesChips() {
+      const wrap = document.getElementById('clearedDatesList');
+      if (!wrap) return;
+      if (!ownerClearedDates || ownerClearedDates.length === 0) {
+        wrap.innerHTML = `<span class="text-[10px] text-slate-500">Koi specific date clear nahi hai.</span>`;
+        return;
+      }
+      wrap.innerHTML = ownerClearedDates.map(d => `
+        <button type="button" onclick="window.restoreOwnerClearedDate('${d}')" title="Click to restore this date" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600 px-2 py-0.5 rounded-full font-bold">
+          ${d} ✕
+        </button>
+      `).join('');
+    }
+
+    window.resetOrderHistoryForFreshStart = async () => {
+      if (!confirm("Kya aap abhi tak ki saari Owner Panel order history clear karna chahte hain? Customer ke phone mein unka order record safe rahega.")) return;
+      const nowTs = Date.now();
+      ownerHistoryResetAt = nowTs;
+      localStorage.setItem('mytea_owner_history_reset_at', String(nowTs));
+      applyHistoryCutoff();
+      alert("Owner Panel history clear ho gayi! Customer ki history safe hai.");
+    };
+
+    window.enablePushAlerts = async () => {
+      initOneSignalSafe();
+      await requestFullPushSubscription();
+      if ("Notification" in window && Notification.permission === "granted") {
+        document.getElementById('notifPermBtn').innerText = "Alert Sound Active ✓";
+        playSingleBeep();
+        alert("Background Push Alerts aur Sound active ho gaye hain!");
+      } else {
+        alert("Browser/App settings se Notifications allow karein.");
+      }
+    };
+
+    window.openOwnerWhatsAppAlert = () => {
+      const latest = visibleOrdersCache[0];
+      const msg = latest
+        ? `Golu Restaurant Order Alert (${OWNER_NAME} • ${OWNER_PHONE}): ${latest.customerName} (${latest.customerPhone}) - ₹${latest.grandTotal} [${latest.paymentMethod}] - ${latest.items.join(', ')}`
+        : `Golu Restaurant Owner Alert Check (${OWNER_NAME} • ${OWNER_PHONE}) - Active Dashboard`;
+      window.open(`https://wa.me/${OWNER_WA_PHONE}?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    function playSingleBeep() {
+      let ctx, osc, gain;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        ctx = new AudioContextClass();
+        osc = ctx.createOscillator();
+        gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(920, ctx.currentTime);
+        gain.gain.setValueAtTime(0.4, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.onended = () => {
+          try { osc.disconnect(); } catch (e) {}
+          try { gain.disconnect(); } catch (e) {}
+          if (ctx && ctx.state !== 'closed') ctx.close().catch(() => {});
+        };
+        osc.start();
+        osc.stop(ctx.currentTime + 0.4);
+      } catch (e) {
+        try { if (osc) osc.disconnect(); } catch (ignored) {}
+        try { if (gain) gain.disconnect(); } catch (ignored) {}
+        try { if (ctx && ctx.state !== 'closed') ctx.close().catch(() => {}); } catch (ignored) {}
+      }
+    }
+
+    function triggerNewOrderAlertOnce(order) {
+      const adminScreen = document.getElementById('screen-admin');
+      if (!adminScreen || adminScreen.classList.contains('hidden')) return;
+      if (!order || !order.id || alertedPendingOrderIds.has(order.id)) return;
+      const createdMs = order.createdAt?.toMillis ? order.createdAt.toMillis() : Number(order.createdAt || 0);
+      if (createdMs > 0 && (Date.now() - createdMs) > 20000) return;
+
+      const storageKey = 'mytea_alerted_orders_v1';
+      let savedIds = [];
+      try { savedIds = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch (e) {}
+      if (savedIds.includes(order.id)) {
+        alertedPendingOrderIds.add(order.id);
+        return;
+      }
+      savedIds.push(order.id);
+      if (savedIds.length > 100) savedIds = savedIds.slice(-100);
+      try { localStorage.setItem(storageKey, JSON.stringify(savedIds)); } catch (e) {}
+
+      alertedPendingOrderIds.add(order.id);
+      const orderSummary = `${order.customerName} (₹${order.grandTotal}) - ${order.items.join(', ')}`;
+      playSingleBeep();
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        const notifTag = `new-order-${order.id}`;
+        if (!seenStatusAlertKeys.has(notifTag)) {
+          seenStatusAlertKeys.add(notifTag);
+          try {
+            new Notification("🔔 Naya Order - Golu Restaurant", {
+              body: orderSummary,
+              tag: notifTag,
+              renotify: false
+            });
+          } catch (e) {}
+        }
+      }
+    }
+
+    function clearOrderAlertState(orderId) {
+      if (orderId) alertedPendingOrderIds.add(orderId);
+      window.stopAlertRingtone();
+    }
+
+    window.stopAlertRingtone = () => {
+      if (ringInterval) {
+        clearInterval(ringInterval);
+        ringInterval = null;
+      }
+    };
+
+    window.ownerConfirmReceivedOk = async (orderId) => {
+      clearOrderAlertState(orderId);
+      let customerPhone = "";
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "orders", orderId);
+        const snap = await tx.get(ref);
+        if (!snap.exists()) return;
+        customerPhone = snap.data().customerPhone || "";
+        const custDone = Boolean(snap.data().customerReceivedOk);
+        const nextStatus = custDone ? 'Cleared & Completed ✓' : 'Owner OK (Waiting Customer)';
+        tx.update(ref, {
+          ownerReceivedOk: true,
+          ownerOkAt: Date.now(),
+          status: nextStatus
+        });
+      });
+
+      if (customerPhone) {
+        await sendPushNotification({
+          targetPhone: customerPhone,
+          title: "🎉 Order Delivered - Golu Restaurant",
+          message: "Aapka order deliver ho gaya hai! Dhanyawad, khane ka anand lein."
+        });
+      }
+    };
+
+    window.handlePaymentNotReceived = async (orderId, amount) => {
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "orders", orderId);
+        tx.update(ref, {
+          status: 'Payment Not Received (Cancelled)',
+          ownerReceivedOk: false,
+          customerReceivedOk: false
+        });
+      });
+      alert(`Order mark hua: Payment Not Received (₹${amount} UPI app mein credit nahi mila).`);
+    };
+
+    window.handleOnlineNotAvailableRefund = async (orderId, amount) => {
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "orders", orderId);
+        tx.update(ref, { status: 'Not Available (UPI Refund Needed)' });
+      });
+      alert(`Order mark hua: Not Available (UPI Refund Needed).\nKripya apne UPI app se customer ko ₹${amount} refund bhej dein.`);
+    };
+
+    window.handleCodNotAvailable = async (orderId) => {
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "orders", orderId);
+        tx.update(ref, { status: 'Not Available (COD Cancelled)' });
+      });
+      alert("COD order cancel mark ho gaya (No refund needed for COD).");
+    };
+
+    window.handleDoorstepRefused = async (orderId) => {
+      let customerPhone = "";
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "orders", orderId);
+        const snap = await tx.get(ref);
+        if (snap.exists()) customerPhone = snap.data().customerPhone || "";
+        tx.update(ref, {
+          status: 'Cancelled at Doorstep (Refused)',
+          refusedAt: Date.now(),
+          ownerReceivedOk: false,
+          customerReceivedOk: false
+        });
+      });
+      if (customerPhone) {
+        try {
+          await setDoc(doc(db, "customers", customerPhone), {
+            codBlocked: true,
+            codBlockedAt: Date.now()
+          }, { merge: true });
+        } catch (e) {}
+      }
+      alert("Doorstep Refused mark ho gaya! Is customer number par COD block lag gayi hai.");
+    };
+
+    window.ownerUnblockCustomerCod = async (customerPhone) => {
+      if (!customerPhone) return;
+      if (!confirm(`Kya aap ${customerPhone} ka COD block hatana chahte hain?`)) return;
+      try {
+        await setDoc(doc(db, "customers", customerPhone), {
+          codBlocked: false,
+          codUnblockedAt: Date.now()
+        }, { merge: true });
+        alert(`${customerPhone} ke liye COD wapas chalu ho gaya hai!`);
+      } catch (e) {
+        alert("COD unblock karne mein error aaya, dobara koshish karein.");
+      }
+    };
+
+    window.ownerSetDeliveryEta = async (orderId, isDelayUpdate = false) => {
+      const minsInp = document.getElementById(`etaMins_${orderId}`);
+      const noteInp = document.getElementById(`etaNote_${orderId}`);
+      const mins = Math.max(1, Number(minsInp?.value) || 20);
+      const note = (noteInp?.value || '').trim();
+      const etaTimestamp = Date.now() + mins * 60 * 1000;
+
+      let customerPhone = "";
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "orders", orderId);
+        const snap = await tx.get(ref);
+        if (snap.exists()) customerPhone = snap.data().customerPhone || "";
+        tx.update(ref, {
+          etaMinutes: mins,
+          estimatedDeliveryAt: etaTimestamp,
+          etaDelayNote: isDelayUpdate ? (note || `Delay update (+${mins} min)`) : note,
+          etaUpdatedAt: Date.now()
+        });
+      });
+
+      const etaClock = new Date(etaTimestamp).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      if (customerPhone) {
+        await sendPushNotification({
+          targetPhone: customerPhone,
+          title: isDelayUpdate ? "⏱️ Delivery Time Updated - Golu Restaurant" : "🕒 Delivery Time Set - Golu Restaurant",
+          message: `Aapka order lagbhag ${etaClock} (${mins} min) tak aayega.${note ? ` Note: ${note}` : ''}`
+        });
+      }
+
+      alert(`Delivery time ${isDelayUpdate ? 'updated' : 'set'}: ~${etaClock} (${mins} min)`);
+    };
+
+    function renderAdminOrdersAndAlerts() {
+      window.stopAlertRingtone();
+
+      const pendingOrders = visibleOrdersCache.filter(o => (o.status || '').includes('Pending Cafe'));
+      if (pendingOrders.length > 0 && !document.getElementById('screen-admin').classList.contains('hidden')) {
+        const unalerted = pendingOrders.find(o => !alertedPendingOrderIds.has(o.id));
+        if (unalerted) {
+          triggerNewOrderAlertOnce(unalerted);
+        }
+      }
+
+      const container = document.getElementById('adminOrdersList');
+      if (!container) return;
+
+      if (visibleOrdersCache.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Abhi koi naya order nahi hai (Fresh start active).</p>`;
+      } else {
+        container.innerHTML = visibleOrdersCache.map(o => {
+          const isNew = (o.status || '').includes('Pending Cafe');
+          const isCancelledByCust = (o.status || '').includes('Cancelled by Customer');
+          const isAnyCancelled = (o.status || '').toLowerCase().includes('cancel') || (o.status || '').toLowerCase().includes('refused');
+          const isUpi = (o.paymentMethod || '').includes('UPI');
+          const ownerOk = Boolean(o.ownerReceivedOk);
+          const custOk = Boolean(o.customerReceivedOk);
+          const isCodBlocked = hasCodRefusalStrike(o.customerPhone);
+          const etaDisplay = formatOrderEtaText(o);
+
+          return `
+            <div class="bg-slate-800 border ${isCancelledByCust ? 'border-red-500 ring-2 ring-red-500/30' : (isNew ? 'border-amber-400 ring-2 ring-amber-400/30' : 'border-slate-700')} rounded-2xl p-3.5 space-y-2">
+              ${isCancelledByCust ? `
+                <div class="bg-red-950 border border-red-500 text-red-200 px-3 py-2 rounded-xl text-xs font-extrabold flex items-center justify-between">
+                  <span>❌ CANCELLED BY CUSTOMER</span>
+                  <span class="text-[10px] uppercase">Order Cancelled</span>
+                </div>
+              ` : ''}
+
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="font-bold text-sm text-white">${o.customerName} • <a href="tel:${o.customerPhone}" class="text-amber-300 underline">${o.customerPhone}</a></p>
+                  ${(isUpi && o.payerName && o.payerName !== o.customerName) ? `<p class="text-[10px] text-sky-300 font-bold">UPI Payer Name: ${o.payerName}</p>` : ''}
+                  <p class="text-[10px] text-slate-400">${o.orderDate || ''}</p>
+                  <p class="text-xs text-amber-300 font-bold mt-1">${o.items.join(', ')}</p>
+                </div>
+                <span class="font-extrabold text-emerald-400 text-base">₹${o.grandTotal}</span>
+              </div>
+              <p class="text-xs text-slate-300 bg-slate-900/80 p-2 rounded-lg">📍 ${o.address} (${o.distanceKm} km)</p>
+              ${o.gpsLink ? `<a href="${o.gpsLink}" target="_blank" class="inline-block text-[11px] text-blue-400 underline font-bold">Open Rider GPS Map →</a>` : ''}
+              <div class="flex items-center justify-between text-[11px] pt-1">
+                <span class="font-bold ${isUpi ? 'text-sky-400' : 'text-emerald-400'}">
+                  ${isUpi ? '💳 Online UPI (Check UPI App)' : '💵 Cash on Delivery'}
+                </span>
+                <span class="font-bold ${isAnyCancelled ? 'text-red-400' : 'text-amber-400'}">${o.status}</span>
+              </div>
+
+              ${etaDisplay ? `<p class="text-[11px] font-bold text-amber-300 bg-slate-900/80 px-2.5 py-1.5 rounded-lg">${etaDisplay}</p>` : ''}
+
+              <div class="text-[10px] bg-slate-900/70 px-2.5 py-1.5 rounded-lg flex justify-between font-bold">
+                <span class="${ownerOk ? 'text-emerald-400' : 'text-slate-400'}">Owner OK: ${ownerOk ? '✓' : 'No'}</span>
+                <span class="${custOk ? 'text-emerald-400' : 'text-slate-400'}">Customer OK: ${custOk ? '✓' : 'No'}</span>
+              </div>
+
+              ${isCodBlocked ? `
+                <div class="bg-red-950/70 border border-red-500/40 px-2.5 py-2 rounded-xl flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold text-red-200">🚫 Customer COD Blocked</span>
+                  <button type="button" onclick="window.ownerUnblockCustomerCod('${o.customerPhone}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-lg">
+                    Unblock COD
+                  </button>
+                </div>
+              ` : ''}
+
+              ${!isAnyCancelled ? `
+                <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 space-y-2">
+                  <p class="text-[10px] font-extrabold text-amber-300 uppercase">Set / Update Delivery Time (ETA)</p>
+                  <div class="flex gap-1.5">
+                    <input id="etaMins_${o.id}" type="number" min="1" value="${o.etaMinutes || 25}" placeholder="Mins" class="w-20 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white font-bold" />
+                    <input id="etaNote_${o.id}" type="text" value="${o.etaDelayNote || ''}" placeholder="Delay note (optional)" class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" onclick="window.ownerSetDeliveryEta('${o.id}', false)" class="bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold py-1.5 rounded-lg">Set Delivery Time</button>
+                    <button type="button" onclick="window.ownerSetDeliveryEta('${o.id}', true)" class="bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-bold py-1.5 rounded-lg">Update Delay Time</button>
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="grid grid-cols-2 gap-1.5 pt-1">
+                <button type="button" onclick="window.updateOrderStatus('${o.id}', 'Accepted & Preparing')" class="bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold py-2 rounded-lg">Accept & Prepare</button>
+                <button type="button" onclick="window.updateOrderStatus('${o.id}', 'Out for Delivery')" class="bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold py-2 rounded-lg">Out for Delivery</button>
+                <button type="button" onclick="window.ownerConfirmReceivedOk('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-2 rounded-lg">${ownerOk ? 'Owner OK ✓' : 'Owner: Received OK'}</button>
+                <button type="button" onclick="window.handleDoorstepRefused('${o.id}')" class="bg-red-600/90 hover:bg-red-700 text-white text-[11px] font-bold py-2 rounded-lg">Doorstep Refused</button>
+              </div>
+
+              ${isUpi ? `
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" onclick="window.handlePaymentNotReceived('${o.id}', ${o.grandTotal})" class="bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-bold py-2 rounded-lg">
+                    Payment Not Received
+                  </button>
+                  <button type="button" onclick="window.handleOnlineNotAvailableRefund('${o.id}', ${o.grandTotal})" class="bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-bold py-2 rounded-lg">
+                    Not Available / Refund
+                  </button>
+                </div>
+              ` : `
+                <button type="button" onclick="window.handleCodNotAvailable('${o.id}')" class="w-full bg-slate-700 hover:bg-slate-600 text-amber-200 text-[11px] font-bold py-2 rounded-lg">
+                  Not Available (Cancel COD)
+                </button>
+              `}
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.renderSalesRecords();
+    }
+
+    window.renderSalesRecords = () => {
+      renderClearedDatesChips();
+
+      const clearedAll = visibleOrdersCache.filter(isOrderClearedDualOk);
+      const refundAll = visibleOrdersCache.filter(o => (o.status || '').includes('Not Available') || (o.status || '').includes('Cancelled by Customer') || (o.status || '').includes('Payment Not Received'));
+      const refusedAll = visibleOrdersCache.filter(o => (o.status || '').includes('Refused'));
+
+      const allRev = clearedAll.reduce((s, o) => s + (Number(o.grandTotal) || 0), 0);
+
+      document.getElementById('recAllTimeOrders').innerText = clearedAll.length;
+      document.getElementById('recAllTimeRevenue').innerText = allRev;
+      document.getElementById('recRefundCount').innerText = refundAll.length;
+      document.getElementById('recRefusedCount').innerText = refusedAll.length;
+
+      const dateEl = document.getElementById('recordDateFilter');
+      const selectedDate = (dateEl && dateEl.value) ? dateEl.value : getLocalDateISO();
+      const dayCleared = clearedAll.filter(o => getOrderDateKey(o) === selectedDate);
+
+      const dayRev = dayCleared.reduce((s, o) => s + (Number(o.grandTotal) || 0), 0);
+      document.getElementById('recDayOrders').innerText = dayCleared.length;
+      document.getElementById('recDayRevenue').innerText = dayRev;
+
+      const logEl = document.getElementById('adminRecordsLog');
+      if (!logEl) return;
+      if (visibleOrdersCache.length === 0) {
+        logEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">No orders after fresh start.</p>`;
+        return;
+      }
+      logEl.innerHTML = visibleOrdersCache.map(o => `
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-2.5 flex items-center justify-between text-xs">
+          <div>
+            <p class="font-bold text-white">${o.customerName} • ₹${o.grandTotal}</p>
+            <p class="text-[10px] text-slate-400">${o.orderDate || ''} • ${o.paymentMethod}</p>
+          </div>
+          <span class="text-[10px] font-bold ${isOrderClearedDualOk(o) ? 'text-emerald-400' : 'text-amber-400'}">${o.status}</span>
+        </div>
+      `).join('');
+    };
+
+    window.saveDeliveryConfig = async () => {
+      const baseFee = Math.max(0, Number(document.getElementById('cfgBaseFee').value) || 0);
+      const perKmFee = Math.max(0, Number(document.getElementById('cfgPerKm').value) || 0);
+      const freeAboveAmount = Math.max(0, Number(document.getElementById('cfgFreeAbove').value) || 0);
+
+      cafeSettings.baseFee = baseFee;
+      cafeSettings.perKmFee = perKmFee;
+      cafeSettings.freeAboveAmount = freeAboveAmount;
+
+      await setDoc(doc(db, "settings", "cafe"), { baseFee, perKmFee, freeAboveAmount }, { merge: true });
+      alert("Delivery charge rule update ho gaya!");
+    };
+
+    window.updateOrderStatus = async (orderId, newStatus) => {
+      clearOrderAlertState(orderId);
+      let customerPhone = "";
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "orders", orderId);
+        const snap = await tx.get(ref);
+        if (snap.exists()) customerPhone = snap.data().customerPhone || "";
+        tx.update(ref, {
+          status: newStatus,
+          statusUpdatedAt: Date.now()
+        });
+      });
+
+      if (customerPhone) {
+        let notifTitle = "🔔 Order Update - Golu Restaurant";
+        let notifMsg = `Aapke order ka status ab '${newStatus}' hai.`;
+        if (newStatus.includes("Accept")) {
+          notifTitle = "✅ Order Accepted - Golu Restaurant";
+          notifMsg = "Badhai ho! Aapka order accept ho gaya hai aur ban raha hai.";
+        } else if (newStatus.includes("Out for Delivery")) {
+          notifTitle = "🛵 Out for Delivery - Golu Restaurant";
+          notifMsg = "Aapka order raste mein hai, jald hi aapke paas pahuchega!";
+        }
+        await sendPushNotification({
+          targetPhone: customerPhone,
+          title: notifTitle,
+          message: notifMsg
+        });
+      }
+    };
+
+    window.addNewMenuItem = async () => {
+      const name = document.getElementById('newItemName').value.trim();
+      const desc = document.getElementById('newItemDesc').value.trim();
+      const price = Number(document.getElementById('newItemPrice').value);
+      const offerPrice = Number(document.getElementById('newItemOffer').value) || null;
+      const tag = document.getElementById('newItemTag').value.trim() || 'Special';
+
+      if (!name || !price || price <= 0) {
+        alert("Item ka naam aur sahi price dalein!");
+        return;
+      }
+
+      const id = 'item_' + Date.now();
+      await setDoc(doc(db, "menu", id), { id, name, desc, price, offerPrice, tag, available: true });
+
+      document.getElementById('newItemName').value = '';
+      document.getElementById('newItemDesc').value = '';
+      document.getElementById('newItemPrice').value = '';
+      document.getElementById('newItemOffer').value = '';
+      document.getElementById('newItemTag').value = '';
+      alert("Naya item menu mein add ho gaya!");
+    };
+
+    function renderAdminMenu() {
+      const list = document.getElementById('adminMenuList');
+      if (!list) return;
+      const ordered = sortMenuSpecialTeaFirst(menuItems);
+      list.innerHTML = ordered.map(item => {
+        const isAvail = item.available !== false;
+        return `
+          <div class="bg-slate-800 border border-slate-700 rounded-2xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-bold text-sm text-white">${item.name}</p>
+                <p class="text-[11px] text-slate-400">Price: ₹${item.price} ${item.offerPrice ? `• Offer: ₹${item.offerPrice}` : ''}</p>
+              </div>
+              <button type="button" onclick="window.toggleItemStock('${item.id}', ${!isAvail})" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg ${isAvail ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/40' : 'bg-red-600/20 text-red-300 border border-red-500/40'}">
+                ${isAvail ? 'In Stock ✓' : 'Out of Stock'}
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="editPrice_${item.id}" type="number" value="${item.price}" placeholder="Price" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" />
+              <input id="editOffer_${item.id}" type="number" value="${item.offerPrice || ''}" placeholder="Offer ₹" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" />
+              <button type="button" onclick="window.saveItemPricing('${item.id}')" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold py-1.5 rounded-lg">Update</button>
+              <button type="button" onclick="window.deleteMenuItem('${item.id}')" class="bg-red-600/80 hover:bg-red-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">Del</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.toggleItemStock = async (id, status) => {
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "menu", id);
+        tx.update(ref, { available: status });
+      });
+    };
+
+    window.saveItemPricing = async (id) => {
+      const price = Number(document.getElementById(`editPrice_${id}`).value);
+      const offerVal = document.getElementById(`editOffer_${id}`).value;
+      const offerPrice = offerVal ? Number(offerVal) : null;
+      if (!price || price <= 0) { alert("Valid price dalein!"); return; }
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "menu", id);
+        tx.update(ref, { price, offerPrice });
+      });
+      alert("Price/Offer update ho gaya!");
+    };
+
+    window.deleteMenuItem = async (id) => {
+      if (confirm("Kya aap is item ko menu se hatana chahte hain?")) {
+        await deleteDoc(doc(db, "menu", id));
+      }
+    };
+
+    // Trigger initial sync if already logged in
+    if (!document.getElementById('screen-admin').classList.contains('hidden')) {
+      window.__onDashboardOpened();
+    }
+  </script>
+</body>
+</html>
