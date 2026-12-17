@@ -48,25 +48,59 @@
       </div>
     </div>
 
-    <!-- SCREEN 1: FIREBASE GOOGLE SIGN-IN -->
+    <!-- SCREEN 1: NAME + 10-DIGIT PHONE + 4-DIGIT PIN LOGIN -->
     <section id="screen-login" class="flex-1 flex flex-col justify-center p-6 pb-16">
-      <div class="text-center mb-8">
-        <div class="w-20 h-20 bg-amber-100 text-amber-600 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-inner">
-          <i data-lucide="cup-soda" class="w-10 h-10"></i>
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner">
+          <i data-lucide="cup-soda" class="w-8 h-8"></i>
         </div>
         <h2 class="text-2xl font-extrabold text-slate-900">Welcome to Golu Restaurant</h2>
-        <p class="text-sm text-slate-500 mt-1">Garma-garam Special Tea, Burgers & Pizzas</p>
+        <p class="text-xs text-slate-500 mt-1">Garma-garam Special Tea, Burgers & Pizzas</p>
       </div>
 
-      <div class="space-y-4 bg-slate-50 p-6 rounded-2xl border border-slate-100 text-center">
-        <p class="text-xs text-slate-600 font-medium">Instant login karein apne Google account se aur seedha fresh menu dekhein.</p>
-        <button id="googleLoginBtn" type="button" onclick="window.handleGoogleSignIn()" class="w-full bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-200 font-bold py-3.5 px-4 rounded-xl shadow-sm transition active:scale-95 flex items-center justify-center gap-3">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.5-5.5 3.5-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 2.9 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.8H12z"/>
-          </svg>
-          Continue with Google
+      <div class="space-y-3.5 bg-slate-50 p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-[11px] text-amber-900 font-semibold leading-snug">
+          🔐 <strong>Apna 4-Digit PIN Banayein:</strong> Naye hain to apna ek naya 4-ank ka PIN set karke login karein; pehle se account hai to wahi PIN daal kar aage badhein.
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Aapka Naam *</label>
+          <input id="loginNameInput" type="text" placeholder="Apna naam likhein" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-amber-500 bg-white" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number (10-Digit) *</label>
+          <div class="flex">
+            <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-300 bg-slate-100 text-slate-700 text-sm font-bold">+91</span>
+            <input id="loginPhoneInput" type="tel" maxlength="10" inputmode="numeric" placeholder="9876543210" class="w-full px-3.5 py-2.5 rounded-r-xl border border-slate-300 text-sm font-bold tracking-wider focus:outline-none focus:border-amber-500 bg-white" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="loginPinInput" class="block text-xs font-bold text-slate-700">Apna 4-Digit PIN Banayein / Dalein *</label>
+            <button type="button" onclick="window.toggleResetPinBox()" class="text-[11px] font-bold text-amber-700 hover:underline">
+              Reset PIN?
+            </button>
+          </div>
+          <input id="loginPinInput" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="4-digit PIN (e.g. 1234)" onkeydown="if(event.key==='Enter') window.handlePinLogin()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold tracking-[0.35em] text-center focus:outline-none focus:border-amber-500 bg-white" />
+          <p class="text-[10px] text-slate-500 mt-1">Apna ek 4-ank ka PIN banayein aur login karein.</p>
+        </div>
+
+        <!-- Compact Reset PIN Box -->
+        <div id="resetPinBox" class="hidden bg-white border border-amber-300 rounded-xl p-3 space-y-2">
+          <p class="text-[11px] font-extrabold text-amber-800">Naya 4-Digit PIN Set Karein</p>
+          <p class="text-[10px] text-slate-500">Upar apna naam aur 10-digit mobile number bharein, phir yahan naya 4-digit PIN daalein:</p>
+          <input id="resetNewPinInput" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="Naya 4-digit PIN" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-extrabold tracking-[0.3em] text-center focus:outline-none focus:border-amber-500 bg-slate-50" />
+          <button type="button" onclick="window.handleResetPin()" class="w-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold py-2 rounded-lg transition">
+            Save New PIN & Login
+          </button>
+        </div>
+
+        <button id="pinLoginBtn" type="button" onclick="window.handlePinLogin()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-extrabold py-3.5 px-4 rounded-xl shadow-md transition active:scale-95">
+          PIN Se Login Karein
         </button>
-        <p id="loginErrorText" class="hidden text-[11px] font-bold text-red-600"></p>
+        <p id="loginErrorText" class="hidden text-[11px] font-bold text-red-600 text-center"></p>
       </div>
     </section>
 
@@ -341,7 +375,6 @@
   <!-- Firebase & App Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, setDoc, getDoc, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -354,8 +387,6 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const googleProvider = new GoogleAuthProvider();
     const db = getFirestore(app);
 
     const ONESIGNAL_APP_ID = "b5d315e6-1350-4913-9411-4a8eef8de062";
@@ -384,7 +415,7 @@
     let lastKnownCustomerOrderStates = {};
     let firstSnapshotLoaded = false;
 
-    const getUserStorageKey = () => currentUser?.uid || currentUser?.phone || 'guest';
+    const getUserStorageKey = () => currentUser?.phone || currentUser?.uid || 'guest';
     let customerHiddenOrderIds = JSON.parse(localStorage.getItem(`mytea_cust_hidden_orders_${getUserStorageKey()}`) || '[]');
 
     const OWNER_UPI_ID = "paytmqr723vxq@ptys";
@@ -404,6 +435,49 @@
 
     let toastTimer = null;
     let seenStatusAlertKeys = new Set();
+
+    function hashPinCode(pin) {
+      let hash = 2166136261;
+      for (let i = 0; i < pin.length; i++) {
+        hash ^= pin.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return "p_" + (hash >>> 0).toString(16);
+    }
+
+    function isValidFourDigitPin(pin) {
+      return /^\d{4}$/.test(pin);
+    }
+
+    function getLocalPinRecord(phone) {
+      try {
+        const allPins = JSON.parse(localStorage.getItem('golu_customer_pins_v1') || '{}');
+        return allPins[phone] || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveLocalPinRecord(phone, pin, name) {
+      try {
+        const allPins = JSON.parse(localStorage.getItem('golu_customer_pins_v1') || '{}');
+        allPins[phone] = {
+          pinHash: hashPinCode(pin),
+          name: name,
+          updatedAt: Date.now()
+        };
+        localStorage.setItem('golu_customer_pins_v1', JSON.stringify(allPins));
+      } catch (e) {}
+    }
+
+    async function getCustomerRemoteRecord(phone) {
+      if (customerDataMap[phone]) return customerDataMap[phone];
+      try {
+        const snap = await getDoc(doc(db, "customers", phone));
+        if (snap.exists()) return snap.data();
+      } catch (e) {}
+      return null;
+    }
 
     function refreshCustomerHiddenIds() {
       customerHiddenOrderIds = JSON.parse(localStorage.getItem(`mytea_cust_hidden_orders_${getUserStorageKey()}`) || '[]');
@@ -598,7 +672,7 @@
     }
     initMenuSync();
 
-    // Sync customers collection (for savedAddresses & codBlocked status)
+    // Sync customers collection (for savedAddresses, pinHash & codBlocked status)
     onSnapshot(collection(db, "customers"), (snapshot) => {
       const map = {};
       snapshot.docs.forEach(d => { map[d.id] = d.data(); });
@@ -627,7 +701,7 @@
         const prev = lastKnownCustomerOrderStates[o.id];
         if (prev && prev !== sig) {
           const alertKey = `${o.id}__${o.status}__${o.etaUpdatedAt || 0}__${o.customerReceivedOk ? 1 : 0}`;
-          const isMine = (currentUser?.uid && o.customerUid === currentUser.uid) || (currentUser?.phone && o.customerPhone === currentUser.phone);
+          const isMine = (currentUser?.phone && o.customerPhone === currentUser.phone) || (currentUser?.uid && o.customerUid === currentUser.uid);
           if (isMine && !seenStatusAlertKeys.has(alertKey)) {
             seenStatusAlertKeys.add(alertKey);
             const etaPart = o.estimatedDeliveryAt ? ` • ${formatOrderEtaText(o)}` : '';
@@ -668,72 +742,167 @@
       safeRenderIcons();
     };
 
+    function showLoginError(msg) {
+      const errEl = document.getElementById('loginErrorText');
+      if (!errEl) return;
+      errEl.innerText = msg;
+      errEl.classList.remove('hidden');
+    }
+
+    function clearLoginError() {
+      const errEl = document.getElementById('loginErrorText');
+      if (errEl) errEl.classList.add('hidden');
+    }
+
     function bootAppState() {
       initOneSignalSafe(currentUser?.phone || null);
-      if (currentUser && (currentUser.uid || currentUser.phone)) {
+      if (currentUser && currentUser.phone && currentUser.pinVerified === true) {
         document.getElementById('displayUserName').innerText = currentUser.name || 'Customer';
         document.getElementById('myOrdersBtn').classList.remove('hidden');
         window.showScreen('menu');
       } else {
+        if (currentUser?.name) {
+          const nInp = document.getElementById('loginNameInput');
+          if (nInp) nInp.value = currentUser.name;
+        }
+        if (currentUser?.phone) {
+          const pInp = document.getElementById('loginPhoneInput');
+          if (pInp) pInp.value = currentUser.phone;
+        }
         window.showScreen('login');
       }
     }
 
-    window.handleGoogleSignIn = async () => {
-      const btn = document.getElementById('googleLoginBtn');
-      const errEl = document.getElementById('loginErrorText');
-      if (errEl) errEl.classList.add('hidden');
-      btn.disabled = true;
-      btn.innerText = "Signing in...";
+    window.toggleResetPinBox = () => {
+      const box = document.getElementById('resetPinBox');
+      if (!box) return;
+      box.classList.toggle('hidden');
+      clearLoginError();
+    };
+
+    async function completePinSession(name, phone, pin, isNewPinSet) {
+      const pinHash = hashPinCode(pin);
+      saveLocalPinRecord(phone, pin, name);
+
+      currentUser = {
+        uid: phone,
+        name,
+        phone,
+        pinHash,
+        pinVerified: true,
+        joinedAt: currentUser?.joinedAt || Date.now()
+      };
+      localStorage.setItem('mytea_user', JSON.stringify(currentUser));
+      localStorage.setItem(`golu_phone_${phone}`, phone);
+      refreshCustomerHiddenIds();
+      initOneSignalSafe(phone);
+      requestFullPushSubscription(phone);
 
       try {
-        const result = await signInWithPopup(auth, googleProvider);
-        const user = result.user;
-        const name = user.displayName || "Customer";
-        const email = user.email || "";
-        const uid = user.uid;
-
-        const existingLocalPhone = localStorage.getItem(`golu_phone_${uid}`) || (currentUser?.uid === uid ? currentUser?.phone : '') || '';
-        currentUser = {
-          uid,
+        await setDoc(doc(db, "customers", phone), {
+          phone,
           name,
-          email,
-          phone: existingLocalPhone,
-          joinedAt: Date.now()
-        };
-        localStorage.setItem('mytea_user', JSON.stringify(currentUser));
-        refreshCustomerHiddenIds();
-        initOneSignalSafe(currentUser.phone || null);
-        requestFullPushSubscription(currentUser.phone || null);
+          pinHash,
+          lastLogin: Date.now()
+        }, { merge: true });
+      } catch (e) {}
 
-        try {
-          await setDoc(doc(db, "customers", uid), {
-            uid,
-            name,
-            email,
-            lastLogin: Date.now()
-          }, { merge: true });
-        } catch (e) {}
+      document.getElementById('displayUserName').innerText = name;
+      document.getElementById('myOrdersBtn').classList.remove('hidden');
+      document.getElementById('resetPinBox')?.classList.add('hidden');
+      const resetInp = document.getElementById('resetNewPinInput');
+      if (resetInp) resetInp.value = '';
 
-        document.getElementById('displayUserName').innerText = name;
-        document.getElementById('myOrdersBtn').classList.remove('hidden');
-        window.showScreen('menu');
-      } catch (err) {
-        if (errEl) {
-          errEl.innerText = "Google Sign-In fail hua. Dobara koshish karein.";
-          errEl.classList.remove('hidden');
+      if (isNewPinSet) {
+        alert("Aapka 4-digit PIN set ho gaya hai! Ab aap seedha login hain.");
+      }
+      window.showScreen('menu');
+    }
+
+    window.handlePinLogin = async () => {
+      clearLoginError();
+      const nameInp = document.getElementById('loginNameInput');
+      const phoneInp = document.getElementById('loginPhoneInput');
+      const pinInp = document.getElementById('loginPinInput');
+      const btn = document.getElementById('pinLoginBtn');
+
+      const name = (nameInp?.value || '').trim();
+      const phone = (phoneInp?.value || '').replace(/\D/g, '').trim();
+      const pin = (pinInp?.value || '').replace(/\D/g, '').trim();
+
+      if (name.length < 2) {
+        showLoginError("Kripya apna naam dalein.");
+        return;
+      }
+      if (!isValidIndianPhone(phone)) {
+        showLoginError("Kripya sahi 10-digit Indian mobile number dalein.");
+        return;
+      }
+      if (!isValidFourDigitPin(pin)) {
+        showLoginError("Kripya 4-digit ka PIN dalein (sirf 4 numbers).");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "Checking PIN...";
+
+      try {
+        const inputHash = hashPinCode(pin);
+        const localRec = getLocalPinRecord(phone);
+        const remoteRec = await getCustomerRemoteRecord(phone);
+        const existingHash = localRec?.pinHash || remoteRec?.pinHash || null;
+
+        if (!existingHash) {
+          // First time user for this phone: set their new 4-digit PIN
+          await completePinSession(name, phone, pin, true);
+          return;
         }
+
+        if (existingHash === inputHash) {
+          const finalName = name || remoteRec?.name || localRec?.name || "Customer";
+          await completePinSession(finalName, phone, pin, false);
+        } else {
+          showLoginError("Galat PIN! Sahi 4-digit PIN dalein ya 'Reset PIN?' par click karke naya PIN banayein.");
+        }
+      } catch (e) {
+        showLoginError("Login mein dikkat aayi. Dobara koshish karein.");
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.5-5.5 3.5-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 2.9 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.8H12z"/></svg> Continue with Google`;
+        btn.innerText = "PIN Se Login Karein";
       }
     };
 
+    window.handleResetPin = async () => {
+      clearLoginError();
+      const name = (document.getElementById('loginNameInput')?.value || '').trim();
+      const phone = (document.getElementById('loginPhoneInput')?.value || '').replace(/\D/g, '').trim();
+      const newPin = (document.getElementById('resetNewPinInput')?.value || '').replace(/\D/g, '').trim();
+
+      if (name.length < 2) {
+        showLoginError("PIN reset karne ke liye apna naam dalein.");
+        return;
+      }
+      if (!isValidIndianPhone(phone)) {
+        showLoginError("PIN reset karne ke liye sahi 10-digit mobile number dalein.");
+        return;
+      }
+      if (!isValidFourDigitPin(newPin)) {
+        showLoginError("Naya PIN 4 digits ka hona chahiye (sirf 4 numbers).");
+        return;
+      }
+
+      const pinInp = document.getElementById('loginPinInput');
+      if (pinInp) pinInp.value = newPin;
+      await completePinSession(name, phone, newPin, true);
+    };
+
     window.logoutCustomer = async () => {
-      try { await signOut(auth); } catch (e) {}
       localStorage.removeItem('mytea_user');
       currentUser = null;
       customerHiddenOrderIds = [];
+      const pinInp = document.getElementById('loginPinInput');
+      if (pinInp) pinInp.value = '';
+      clearLoginError();
       document.getElementById('myOrdersBtn').classList.add('hidden');
       window.showScreen('login');
     };
@@ -966,7 +1135,6 @@
       return validPhoneRegex.test(phone) && !dummyBlocked.includes(phone);
     }
 
-    // 1. Address Save karne ka function (Home ya Shop) — LocalStorage + Firestore dono mein, mobile number ke saath
     window.saveUserAddress = async (label) => {
       if (!gpsDetected || !userCoords) {
         alert("Pehle 'Detect GPS' dabakar is jagah ki location verify karein!");
@@ -1004,10 +1172,10 @@
       if (currentUser) {
         currentUser.phone = phone;
         localStorage.setItem('mytea_user', JSON.stringify(currentUser));
-        if (currentUser.uid) localStorage.setItem(`golu_phone_${currentUser.uid}`, phone);
+        localStorage.setItem(`golu_phone_${phone}`, phone);
       }
 
-      const docKey = currentUser?.uid || phone;
+      const docKey = phone || currentUser?.uid;
       if (docKey) {
         try {
           await setDoc(
@@ -1027,14 +1195,13 @@
       alert(`${label === 'home' ? '🏠 Home' : '🏪 Shop'} Address & Mobile save ho gaya! Agli baar 1-click mein auto-fill ho jayega.`);
     };
 
-    // 2. Saved Address load karne ka function (Mobile number bhi auto-fill hoga)
     window.useSavedAddress = async (label, silent = false) => {
       const key = getUserStorageKey();
       let saved = JSON.parse(localStorage.getItem(`golu_saved_addresses_${key}`) || localStorage.getItem('golu_saved_addresses') || '{}');
       let data = saved[label];
 
-      if (!data && (currentUser?.uid || currentUser?.phone)) {
-        const lookupId = currentUser?.uid || currentUser?.phone;
+      if (!data && (currentUser?.phone || currentUser?.uid)) {
+        const lookupId = currentUser?.phone || currentUser?.uid;
         if (customerDataMap[lookupId]?.savedAddresses?.[label]) {
           data = customerDataMap[lookupId].savedAddresses[label];
         } else {
@@ -1133,8 +1300,9 @@
 
       if (currentUser) {
         currentUser.phone = phone;
+        currentUser.uid = phone;
         localStorage.setItem('mytea_user', JSON.stringify(currentUser));
-        if (currentUser.uid) localStorage.setItem(`golu_phone_${currentUser.uid}`, phone);
+        localStorage.setItem(`golu_phone_${phone}`, phone);
         initOneSignalSafe(phone);
       }
       localStorage.setItem('mytea_house', house);
@@ -1248,8 +1416,8 @@
       const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
 
       const orderData = {
-        customerUid: currentUser?.uid || null,
-        customerEmail: currentUser?.email || null,
+        customerUid: currentUser?.phone || phone,
+        customerEmail: null,
         customerName: currentUser?.name || "Customer",
         customerPhone: phone,
         payerName: payMethod.includes('UPI') ? (payerName || currentUser?.name || "Customer") : null,
@@ -1295,8 +1463,8 @@
 
     function getMyOrdersList() {
       return rawOrdersAll.filter(o =>
-        (currentUser?.uid && o.customerUid === currentUser.uid) ||
-        (currentUser?.phone && o.customerPhone === currentUser.phone)
+        (currentUser?.phone && o.customerPhone === currentUser.phone) ||
+        (currentUser?.uid && o.customerUid === currentUser.uid)
       );
     }
 
@@ -1483,7 +1651,7 @@
       window.showScreen('orders');
       if (currentUser) {
         document.getElementById('accProfileName').innerText = currentUser.name || 'Customer';
-        document.getElementById('accProfileEmail').innerText = currentUser.email || '';
+        document.getElementById('accProfileEmail').innerText = currentUser.email || 'PIN Protected Account';
         document.getElementById('accProfilePhone').innerText = currentUser.phone ? `+91 ${currentUser.phone}` : 'Phone added at checkout';
       }
       renderCustomerOrdersList();
